@@ -1,0 +1,23 @@
+<div class="container mt-4">
+  <h2>Compañeros por Materia</h2>
+
+  <div class="mb-3">
+    <label class="form-label">Seleccione Materia:</label>
+    <select class="form-select" [(ngModel)]="materiaSeleccionadaId" (change)="consultarCompaneros()">
+      <option value="0">-- Seleccione Materia --</option>
+      <option *ngFor="let m of materias" [value]="m.id">{{ m.nombre }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="materiaSeleccionadaId > 0">
+    <h5>Alumnos inscritos:</h5>
+    <ul class="list-group col-md-6" *ngIf="companeros.length > 0; else sinAlumnos">
+      <li class="list-group-item" *ngFor="let nombre of companeros">
+        {{ nombre }}
+      </li>
+    </ul>
+    <ng-template #sinAlumnos>
+      <p class="text-muted">No hay otros alumnos inscritos en esta materia aún.</p>
+    </ng-template>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<div class="dashboard-container">
+
+  <!-- CREAR ESTUDIANTE -->
+  <div class="card">
+    <h2>Registrar Nuevo Estudiante</h2>
+    <div class="grid-form">
+      <div class="form-group">
+        <label>Nombre Completo</label>
+        <input type="text" [(ngModel)]="nuevoNombre" placeholder="Ej. Juan Pérez" />
+      </div>
+      <div class="form-group">
+        <label>Documento</label>
+        <input type="text" inputmode="numeric" [(ngModel)]="nuevoDocumento" (input)="soloNumeros($event)"
+          placeholder="Ej. 10203040" maxlength="12" />
+      </div>
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        <input type="email" [(ngModel)]="nuevoEmail" placeholder="juan@correo.com" />
+      </div>
+      <button class="btn-primary" (click)="crearEstudiante()">Guardar Estudiante</button>
+    </div>
+  </div>
+
+  <!-- INSCRIPCIÓN EN LÍNEA -->
+  <div class="card">
+    <h2>Inscripción de Materias (Créditos)</h2>
+
+    <div class="form-group" style="max-width: 400px; margin-bottom: 1.5rem;">
+      <label>Seleccionar Estudiante</label>
+      <select [(ngModel)]="estudianteIdSeleccionado">
+        <option [ngValue]="null">-- Seleccione --</option>
+        <option *ngFor="let e of estudiantes" [value]="e.id">{{ e.nombre }} ({{ e.documento }})</option>
+      </select>
+    </div>
+
+    <h3>Materias Disponibles desde Base de Datos</h3>
+    <div class="grid-materias">
+      <div *ngFor="let m of materiasDisponibles" class="materia-card"
+        [class.selected]="materiasSeleccionadasIds.includes(m.id)">
+        <!-- <input type="checkbox" [checked]="materiasSeleccionadasIds.includes(m.id)"
+          [disabled]="!materiasSeleccionadasIds.includes(m.id) && materiasSeleccionadasIds.length >= 3"
+          (change)="toggleMateria(m.id)" /> -->
+        <input type="checkbox" [checked]="materiasSeleccionadasIds.includes(m.id)" (change)="toggleMateria(m.id)" />
+        <div>
+          <strong>{{ m.nombre }}</strong>
+          <span class="badge">{{ m.creditos }} Créditos</span>
+          <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.3rem;">
+            Profesor: {{ m.profesorNombre || 'Asignado' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top: 1.5rem;" (click)="inscribir()">
+      Confirmar Inscripción
+    </button>
+
+    <p *ngIf="mensajeRespuesta" style="margin-top: 1rem; color: var(--primary);">
+      <strong>{{ mensajeRespuesta }}</strong>
+    </p>
+  </div>
+
+  <!-- TABLA DE ESTUDIANTES -->
+  <div class="card">
+    <h2>Listado General y Compañeros de Clase</h2>
+    <table class="table-custom">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre Alumno</th>
+          <th>Documento</th>
+          <th>Materias Inscritas</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of estudiantes">
+          <td>{{ e.id }}</td>
+          <td><strong>{{ e.nombre }}</strong></td>
+          <td>{{ e.documento }}</td>
+          <td>
+            <span *ngFor="let mat of e.materiasInscritas" class="badge" style="margin-right: 0.4rem;">
+              {{ mat }}
+            </span>
+          </td>
+          <td>
+            <button class="btn-danger" (click)="eliminar(e.id)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

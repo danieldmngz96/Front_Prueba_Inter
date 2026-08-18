@@ -1,0 +1,27 @@
+<div class="container mt-4">
+  <h2>Inscripción de Materias</h2>
+
+  <div class="mb-3">
+    <label class="form-label">Estudiante:</label>
+    <select class="form-select" [(ngModel)]="estudianteSeleccionadoId">
+      <option value="0">-- Seleccione Estudiante --</option>
+      <option *ngFor="let est of estudiantes" [value]="est.id">
+        {{ est.nombre }} ({{ est.documento }})
+      </option>
+    </select>
+  </div>
+
+  <h4>Materias Disponibles (Máximo 3)</h4>
+  <div class="form-check" *ngFor="let m of materias">
+    <input class="form-check-input" type="checkbox" [value]="m.id" (change)="onMateriaChange(m.id, $event)">
+    <label class="form-check-label">
+      {{ m.nombre }}
+    </label>
+  </div>
+
+  <button class="btn btn-primary mt-3" (click)="guardarInscripcion()">Guardar Inscripción</button>
+
+  <div *ngIf="mensaje" class="alert mt-3" [ngClass]="esError ? 'alert-danger' : 'alert-success'">
+    {{ mensaje }}
+  </div>
+</div>
