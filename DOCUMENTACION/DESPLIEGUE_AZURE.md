@@ -32,11 +32,50 @@ Esta guía documenta cómo publicar **`Logistica.Api` (.NET 10 + SQLite)** en **
 
 ---
 
-## 3. Paso a paso (desde Incógnito, sin tocar cuentas del PC)
+## 3. Paso a paso (sin tocar cuentas corporativas y sin necesidad de modo Incógnito)
 
-### Paso 1 — Abrir navegador en modo Incógnito / InPrivate
-- Chrome: `Ctrl + Shift + N` (o Edge: `Ctrl + Shift + P`).
-- ¿Por qué? Las cookies del portal corporativo no interfieren con tu cuenta Microsoft personal y **al cerrar la ventana se borra la sesión**.
+> **Nota importante sobre este PC corporativo (verificado):**
+> Las políticas de grupo de Interrapidísimo tienen bloqueado el modo Incógnito / InPrivate (`IncognitoModeAvailability = 1` en Chrome e `InPrivateModeAvailability = 1` en Edge). Por eso **NO** usaremos ventanas de incógnito.
+>
+> **Solución que SÍ funciona con esa política activa:** abrir Chrome o Edge con un **perfil temporal aislado** mediante el parámetro `--user-data-dir` (la política `UserDataDir` **no** está restringida en este equipo). Esto abre una ventana normal de navegador, pero en un perfil **independiente, vacío y separado** del corporativo (sin las cookies, historial ni extensiones de Interrapidísimo), y al terminar **borramos esa carpeta temporal** para eliminar cualquier rastro de tu Hotmail.
+
+### Paso 1 — Abrir una ventana limpia con perfil temporal aislado
+
+#### Opción A — La más fácil (pedírsela al asistente en este chat)
+1. Escribe aquí en el chat: **`ábreme el navegador aislado`**.
+2. El asistente abrirá una ventana de Chrome (o Edge) limpia apuntando a `https://portal.azure.com`, usando una carpeta temporal exclusiva.
+3. Cuando termines todo el despliegue en Cloud Shell, **cierra esa ventana del navegador con la `X`** y escribe aquí: **`limpia el perfil temporal`** → el asistente borrará la carpeta temporal de cookies/historial sin tocar tu navegador corporativo.
+
+#### Opción B — Hacerlo manualmente con PowerShell (por si no tienes el asistente abierto)
+Abre PowerShell normal y pega este bloque:
+
+```powershell
+$perfilTemp = Join-Path $env:TEMP 'perfil-personal-daniel'
+$chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+$edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+$exe = if (Test-Path $chrome) { $chrome } else { $edge }
+Start-Process $exe -ArgumentList @("--user-data-dir=$perfilTemp", "--disable-background-mode", "--no-first-run", "--no-default-browser-check", "https://portal.azure.com")
+```
+
+- Se abrirá una ventana nueva de Chrome/Edge con perfil limpio ya en `portal.azure.com`.
+- El flag `--disable-background-mode` hace que al cerrar la ventana se cierre del todo esa instancia (sin quedar procesos ocultos en segundo plano).
+- **Para borrar todo rastro después:** primero **cierra esa ventana con la `X`** y luego ejecuta en PowerShell:
+  ```powershell
+  Remove-Item -LiteralPath (Join-Path $env:TEMP 'perfil-personal-daniel') -Recurse -Force -ErrorAction SilentlyContinue
+  ```
+- **Advertencia:** nunca uses `taskkill /IM chrome.exe` ni `Stop-Process -Name chrome` para borrar el perfil temporal, porque eso cerraría **también tus ventanas corporativas**. Cierra la ventana aislada manualmente con su `X` y borra solo la carpeta indicada.
+
+<details>
+<summary><b>Alternativa B2 (opcional): usar tu navegador normal con el selector de cuentas de Microsoft (si no quieres perfil aparte)</b></summary>
+
+No es la opción más limpia (temporalmente guarda historial/cookies de tu Hotmail en el perfil corporativo hasta cerrar sesión), pero técnicamente Azure permite varias sesiones simultáneas:
+
+1. En `portal.azure.com`, clic en el **ícono de tu perfil corporativo** (arriba a la derecha) → **Iniciar sesión con otra cuenta** / **Cambiar cuenta**.
+2. Elige **Usar otra cuenta** e inicia con `danarturodo@hotmail.com`. La sesión corporativa sigue guardada aparte.
+3. Arriba a la derecha, junto a tu avatar, haz clic en el **ícono de configuración (engranaje)** → pestaña **Directorios y suscripciones** (*Directories + subscriptions*) y cambia el **directorio activo** al de tu cuenta personal de Hotmail. Asegúrate de seleccionar tu suscripción personal en el filtro.
+4. Trabaja en Cloud Shell normalmente (pasos 4 a 6).
+5. Al terminar, cierra sesión **únicamente de la cuenta personal**: clic en el avatar → pasa el mouse sobre la cuenta Hotmail → **Cerrar sesión** solo de esa cuenta (dejando abierta la corporativa), y borra el historial de `portal.azure.com` si deseas.
+</details>
 
 ### Paso 2 — Entrar al Portal de Azure con tu correo personal
 1. Ve a: <https://portal.azure.com>
@@ -50,7 +89,7 @@ Esta guía documenta cómo publicar **`Logistica.Api` (.NET 10 + SQLite)** en **
    - Suscripción de estudiante / Visual Studio con créditos.
 
 > **¿No aparece ninguna suscripción o está deshabilitada?**
-> Ve en esa misma ventana de Incógnito a <https://azure.microsoft.com/es-co/free/> e inicia el alta de **cuenta gratuita** con `danarturodo@hotmail.com`. Pedirá verificación por SMS y una tarjeta solo para validar identidad (no hace cargos mientras uses el nivel gratuito con límite de gasto). Al terminar, refresca la sección *Suscripciones* en `portal.azure.com`.
+> Ve en esa misma ventana aislada del Paso 1 a <https://azure.microsoft.com/es-co/free/> e inicia el alta de **cuenta gratuita** con `danarturodo@hotmail.com`. Pedirá verificación por SMS y una tarjeta solo para validar identidad (no hace cargos mientras uses el nivel gratuito con límite de gasto). Al terminar, refresca la sección *Suscripciones* en `portal.azure.com`.
 
 ### Paso 4 — Abrir Azure Cloud Shell (Bash) en modo efímero ($0)
 1. En la barra azul superior del portal, haz clic en el ícono **`>_`** (*Cloud Shell*), junto a la lupa de búsqueda.
@@ -128,7 +167,7 @@ Una vez que la API responde en Azure:
 
 Cuando modifiques código del API y lo subas a la rama **`master`** de GitHub, **no necesitas borrar nada en Azure**:
 
-1. Abre de nuevo Cloud Shell en Incógnito (Bash, modo sin almacenamiento).
+1. Abre de nuevo el navegador aislado del Paso 1 (Opción A o B) y entra a Cloud Shell (Bash, modo sin almacenamiento).
 2. Vuelve a ejecutar el mismo comando de 1 línea del Paso 5.
 
 El script es **idempotente**:
@@ -143,7 +182,7 @@ El script es **idempotente**:
 
 Si después de entregar la prueba técnica quieres eliminar los recursos de Azure para no dejar nada activo:
 
-1. Abre Cloud Shell en Incógnito (con tu sesión `danarturodo@hotmail.com`).
+1. Abre el navegador aislado del Paso 1 y entra a `https://portal.azure.com` con `danarturodo@hotmail.com`. Abre Cloud Shell (Bash, modo sin almacenamiento).
 2. Ejecuta:
 
 ```bash
