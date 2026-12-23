@@ -1,0 +1,311 @@
+:host {
+  display: block;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 254px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.lateral {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.5rem 1.05rem 1.05rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--borde);
+  background:
+    radial-gradient(420px 260px at 20% 0%, rgba(216, 255, 79, 0.06), transparent 68%),
+    linear-gradient(180deg, rgba(11, 20, 34, 0.95), rgba(6, 11, 19, 0.97));
+  backdrop-filter: blur(18px);
+}
+
+.lateral__marca {
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 0.1rem 0.45rem 2rem;
+  text-decoration: none;
+}
+
+.lateral__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.lateral__titulo {
+  margin: 0 0.65rem 0.45rem;
+  color: #6f8095;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.nav-enlace {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--texto-suave);
+  text-decoration: none;
+  transition: background 170ms ease, border-color 170ms ease, color 170ms ease;
+}
+
+.nav-enlace:hover {
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.nav-enlace__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border: 1px solid var(--borde);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  transition: background 170ms ease, color 170ms ease, border-color 170ms ease;
+}
+
+.nav-enlace__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.nav-enlace__texto strong {
+  font-size: 0.83rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.nav-enlace__texto small {
+  color: #708196;
+  font-size: 0.67rem;
+}
+
+.nav-enlace--activo {
+  border-color: rgba(216, 255, 79, 0.19);
+  background: linear-gradient(120deg, rgba(216, 255, 79, 0.11), rgba(216, 255, 79, 0.03));
+  color: var(--texto);
+}
+
+.nav-enlace--activo .nav-enlace__icono {
+  border-color: transparent;
+  background: var(--lima);
+  color: #0a1100;
+  box-shadow: 0 6px 18px rgba(216, 255, 79, 0.18);
+}
+
+.nav-enlace--activo .nav-enlace__texto strong {
+  color: var(--lima);
+}
+
+.lateral__tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: auto;
+  margin-bottom: 0.9rem;
+  padding: 0.95rem;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background:
+    radial-gradient(220px 140px at 100% 0%, rgba(98, 230, 255, 0.1), transparent 70%),
+    rgba(255, 255, 255, 0.025);
+}
+
+.lateral__tarjeta strong {
+  font-family: var(--fuente-display);
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lateral__tarjeta p {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.lateral__usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.55rem;
+  border-top: 1px solid var(--borde);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  flex: none;
+  border: 1px solid rgba(216, 255, 79, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(216, 255, 79, 0.19), rgba(98, 230, 255, 0.1));
+  color: var(--lima);
+  font-family: var(--fuente-display);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.avatar--sm {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  font-size: 0.68rem;
+}
+
+.lateral__usuario-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.lateral__usuario-texto strong {
+  overflow: hidden;
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 750;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lateral__usuario-texto small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.64rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.05rem;
+  height: 2.05rem;
+  flex: none;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.boton-icono:hover {
+  border-color: rgba(255, 95, 109, 0.38);
+  background: rgba(255, 95, 109, 0.09);
+  color: #ff9ba3;
+}
+
+.principal {
+  min-width: 0;
+}
+
+.barra-movil,
+.nav-inferior {
+  display: none;
+}
+
+@media (max-height: 760px) {
+  .lateral__tarjeta {
+    display: none;
+  }
+
+  .lateral__nav {
+    margin-bottom: 1.2rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    display: block;
+  }
+
+  .lateral {
+    display: none;
+  }
+
+  .barra-movil {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--borde);
+    background: rgba(7, 12, 20, 0.9);
+    backdrop-filter: blur(18px);
+  }
+
+  .barra-movil__marca {
+    display: inline-flex;
+    text-decoration: none;
+  }
+
+  .barra-movil__acciones {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .principal {
+    padding-bottom: 76px;
+  }
+
+  .nav-inferior {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: 18px;
+    background: rgba(9, 16, 28, 0.93);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-inferior__enlace {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    border-radius: 13px;
+    color: var(--muted);
+    font-size: 0.76rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  .nav-inferior__enlace--activo {
+    background: rgba(216, 255, 79, 0.12);
+    color: var(--lima);
+  }
+}

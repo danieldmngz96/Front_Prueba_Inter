@@ -1,0 +1,247 @@
+<section class="pagina">
+  @if (cargando()) {
+    <div class="tarjeta cargador" role="status" aria-live="polite">
+      <span class="cargador__aro" aria-hidden="true"></span>
+      <div>
+        <strong>Cargando la remesa</strong>
+        <p>Consultando los datos de la venta registrada...</p>
+      </div>
+    </div>
+  } @else if (error(); as mensajeError) {
+    <div class="tarjeta estado-error" role="alert">
+      <span class="estado-error__icono"><app-icono nombre="alert" tamano="lg" /></span>
+      <div>
+        <span class="eyebrow eyebrow--naranja">No disponible</span>
+        <h2>No pudimos cargar esta remesa</h2>
+        <p>{{ mensajeError }}</p>
+      </div>
+      <div class="estado-error__acciones">
+        <button type="button" class="btn btn--secundario btn--chico" (click)="reintentar()">
+          <app-icono nombre="refresh" tamano="sm" />
+          Reintentar
+        </button>
+        <a class="btn btn--fantasma btn--chico" routerLink="/reporte">
+          <app-icono nombre="chart" tamano="sm" />
+          Ir al reporte
+        </a>
+      </div>
+    </div>
+  } @else if (envio(); as envio) {
+    <section class="exito" aria-labelledby="titulo-exito">
+      <div class="exito__resplandor" aria-hidden="true"></div>
+      <span class="exito__sello" aria-hidden="true">
+        <app-icono nombre="check" tamano="xl" />
+      </span>
+      <span class="eyebrow"><span class="punto-vivo"></span> Venta generada</span>
+      <h1 id="titulo-exito">¡Envío registrado!</h1>
+      <p class="exito__bajada">
+        La remesa quedó guardada con su liquidación definitiva. Ya puedes imprimir la guía y la
+        factura de venta.
+      </p>
+
+      <div class="exito__remesa">
+        <small>Número de remesa</small>
+        <strong class="mono">#{{ envio.numeroRemesa }}</strong>
+      </div>
+
+      <div class="exito__meta">
+        <span><app-icono nombre="clock" tamano="sm" /> {{ formatearFechaHora(envio.fechaCreacionUtc) }}</span>
+        <span><app-icono nombre="user" tamano="sm" /> {{ envio.usuarioCreacion }}</span>
+        <span class="badge badge--lima"><app-icono nombre="shield" tamano="sm" /> Liquidación confirmada</span>
+      </div>
+
+      <div class="exito__acciones">
+        <button type="button" class="btn btn--primario" (click)="abrirDocumento('guia')">
+          <app-icono nombre="printer" tamano="sm" />
+          Ver / imprimir guía de remesa
+        </button>
+        <button type="button" class="btn btn--secundario" (click)="abrirDocumento('factura')">
+          <app-icono nombre="receipt" tamano="sm" />
+          Ver / imprimir factura de venta
+        </button>
+      </div>
+    </section>
+
+    <section class="tarjeta trayectoria" aria-label="Trayecto del envío">
+      <div class="trayectoria__punto">
+        <span class="trayectoria__etiqueta"><app-icono nombre="map-pin" tamano="sm" /> Origen</span>
+        <h2>{{ envio.remitente.ciudad }}</h2>
+        <strong>{{ remitenteNombre() }}</strong>
+        <p>{{ envio.remitente.direccion }}</p>
+        <small>{{ envio.remitente.departamento }}</small>
+      </div>
+
+      <div class="trayectoria__linea" aria-hidden="true">
+        <span></span>
+        <span class="trayectoria__camion"><app-icono nombre="truck" /></span>
+        <span></span>
+      </div>
+
+      <div class="trayectoria__punto trayectoria__punto--destino">
+        <span class="trayectoria__etiqueta"><app-icono nombre="map-pin" tamano="sm" /> Destino</span>
+        <h2>{{ envio.destinatario.ciudad }}</h2>
+        <strong>{{ nombreCompleto(envio.destinatario) }}</strong>
+        <p>{{ envio.destinatario.direccion }}</p>
+        <small>{{ envio.destinatario.departamento }}</small>
+      </div>
+    </section>
+
+    <div class="detalle-grid">
+      <section class="tarjeta detalle-card detalle-card--totales">
+        <header class="detalle-card__cabecera">
+          <span class="detalle-card__icono detalle-card__icono--lima"><app-icono nombre="receipt" /></span>
+          <div>
+            <span class="detalle-card__sobretitulo">Liquidación definitiva</span>
+            <h3>Resumen de la venta</h3>
+          </div>
+        </header>
+
+        <div class="detalle-lineas">
+          <div class="detalle-linea">
+            <span>Servicio de transporte</span>
+            <strong>{{ formatearCop(envio.liquidacion.valorBruto) }}</strong>
+          </div>
+          <div class="detalle-linea">
+            <div>
+              <span>Cargo valor declarado</span>
+              <small>{{ formatearNumero(envio.liquidacion.porcentajeRecargo, 2) }}% sobre el valor bruto</small>
+            </div>
+            <strong>{{ formatearCop(envio.liquidacion.cargoValorDeclarado) }}</strong>
+          </div>
+          <div class="detalle-linea detalle-linea--subtotal">
+            <span>Subtotal</span>
+            <strong>{{ formatearCop(envio.liquidacion.subtotal) }}</strong>
+          </div>
+          <div class="detalle-linea">
+            <div>
+              <span>IVA</span>
+              <small>{{ formatearNumero(envio.liquidacion.tasaIvaPorcentaje, 2) }}% sobre el subtotal</small>
+            </div>
+            <strong>{{ formatearCop(envio.liquidacion.iva) }}</strong>
+          </div>
+        </div>
+
+        <div class="detalle-total">
+          <span>Total a pagar</span>
+          <strong class="mono">{{ formatearCop(envio.liquidacion.totalPagar) }}</strong>
+        </div>
+      </section>
+
+      <section class="tarjeta detalle-card">
+        <header class="detalle-card__cabecera">
+          <span class="detalle-card__icono detalle-card__icono--naranja"><app-icono nombre="package" /></span>
+          <div>
+            <span class="detalle-card__sobretitulo">Carga</span>
+            <h3>Paquete</h3>
+          </div>
+        </header>
+
+        <dl class="datos-lista">
+          <div>
+            <dt>Dimensiones</dt>
+            <dd>
+              {{ formatearNumero(envio.paquete.largo, 2) }} ×
+              {{ formatearNumero(envio.paquete.ancho, 2) }} ×
+              {{ formatearNumero(envio.paquete.alto, 2) }} m
+            </dd>
+          </div>
+          <div>
+            <dt>Peso</dt>
+            <dd>{{ formatearNumero(envio.paquete.pesoKg, 2) }} kg</dd>
+          </div>
+          <div>
+            <dt>Volumen</dt>
+            <dd>{{ formatearNumero(envio.paquete.volumenM3, 6) }} m³</dd>
+          </div>
+          <div>
+            <dt>Valor declarado</dt>
+            <dd>{{ formatearCop(envio.paquete.valorDeclarado) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="tarjeta detalle-card">
+        <header class="detalle-card__cabecera">
+          <span class="detalle-card__icono detalle-card__icono--lima"><app-icono nombre="user" /></span>
+          <div>
+            <span class="detalle-card__sobretitulo">Titular de la factura</span>
+            <h3>Remitente</h3>
+          </div>
+        </header>
+
+        <dl class="datos-lista">
+          <div>
+            <dt>Nombre</dt>
+            <dd>{{ nombreCompleto(envio.remitente) }}</dd>
+          </div>
+          <div>
+            <dt>Documento</dt>
+            <dd>
+              {{ etiquetasDocumento[envio.remitente.tipoDocumento] }} ·
+              {{ envio.remitente.numeroDocumento }}
+            </dd>
+          </div>
+          <div>
+            <dt>Dirección</dt>
+            <dd>{{ envio.remitente.direccion }}</dd>
+          </div>
+          <div>
+            <dt>Ciudad</dt>
+            <dd>{{ envio.remitente.ciudad }} · {{ envio.remitente.departamento }}</dd>
+          </div>
+          <div>
+            <dt>Teléfono</dt>
+            <dd>{{ envio.remitente.telefono }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="tarjeta detalle-card">
+        <header class="detalle-card__cabecera">
+          <span class="detalle-card__icono detalle-card__icono--cian"><app-icono nombre="map-pin" /></span>
+          <div>
+            <span class="detalle-card__sobretitulo">Quien recibe</span>
+            <h3>Destinatario</h3>
+          </div>
+        </header>
+
+        <dl class="datos-lista">
+          <div>
+            <dt>Nombre</dt>
+            <dd>{{ nombreCompleto(envio.destinatario) }}</dd>
+          </div>
+          <div>
+            <dt>Documento</dt>
+            <dd>
+              {{ etiquetasDocumento[envio.destinatario.tipoDocumento] }} ·
+              {{ envio.destinatario.numeroDocumento }}
+            </dd>
+          </div>
+          <div>
+            <dt>Dirección</dt>
+            <dd>{{ envio.destinatario.direccion }}</dd>
+          </div>
+          <div>
+            <dt>Ciudad</dt>
+            <dd>{{ envio.destinatario.ciudad }} · {{ envio.destinatario.departamento }}</dd>
+          </div>
+          <div>
+            <dt>Teléfono</dt>
+            <dd>{{ envio.destinatario.telefono }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <footer class="confirmacion__pie">
+      <a class="btn btn--fantasma" routerLink="/envios/nuevo">
+        <app-icono nombre="arrow-left" tamano="sm" />
+        Registrar otro envío
+      </a>
+      <a class="btn btn--secundario btn--chico" routerLink="/reporte">
+        <app-icono nombre="chart" tamano="sm" />
+        Ver reporte de ventas
+      </a>
+    </footer>
+  }
+</section>

@@ -1,0 +1,69 @@
+<div class="dialogo">
+  <header class="dialogo__cabecera">
+    <div class="dialogo__titulo">
+      <span class="dialogo__icono"><app-icono nombre="file" /></span>
+      <div>
+        <span class="eyebrow eyebrow--cian">Documento listo para imprimir</span>
+        <h2>{{ titulo() }} <span class="mono">#{{ data.envio.numeroRemesa }}</span></h2>
+      </div>
+    </div>
+
+    <div class="dialogo__herramientas">
+      <div class="conmutador" role="group" aria-label="Tipo de documento">
+        <button
+          type="button"
+          class="conmutador__opcion"
+          [class.conmutador__opcion--activa]="tipo() === 'guia'"
+          [attr.aria-pressed]="tipo() === 'guia'"
+          (click)="cambiarTipo('guia')"
+        >
+          <app-icono nombre="truck" tamano="sm" />
+          Guía de remesa
+        </button>
+        <button
+          type="button"
+          class="conmutador__opcion"
+          [class.conmutador__opcion--activa]="tipo() === 'factura'"
+          [attr.aria-pressed]="tipo() === 'factura'"
+          (click)="cambiarTipo('factura')"
+        >
+          <app-icono nombre="receipt" tamano="sm" />
+          Factura de venta
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn--icono"
+        matTooltip="Cerrar"
+        aria-label="Cerrar vista previa"
+        (click)="cerrar()"
+      >
+        <app-icono nombre="x" />
+      </button>
+    </div>
+  </header>
+
+  <div class="dialogo__vista">
+    <iframe
+      class="dialogo__marco"
+      [srcdoc]="htmlSeguro()"
+      sandbox=""
+      title="Vista previa del documento"
+    ></iframe>
+  </div>
+
+  <footer class="dialogo__pie">
+    <p>
+      <app-icono nombre="info" tamano="sm" />
+      La impresión utiliza exactamente el mismo formato que ves en la vista previa.
+    </p>
+    <div class="dialogo__botones">
+      <button type="button" class="btn btn--fantasma btn--chico" (click)="cerrar()">Cerrar</button>
+      <button type="button" class="btn btn--primario btn--chico" (click)="imprimir()">
+        <app-icono nombre="printer" tamano="sm" />
+        Imprimir documento
+      </button>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,191 @@
+<div class="login">
+  <section class="showcase" aria-label="Presentación de Pulso Logístico">
+    <div class="showcase__brillo showcase__brillo--uno" aria-hidden="true"></div>
+    <div class="showcase__brillo showcase__brillo--dos" aria-hidden="true"></div>
+
+    <app-marca />
+
+    <div class="showcase__contenido">
+      <span class="eyebrow"><span class="punto-vivo"></span> Operación en tiempo real</span>
+      <h1>Cada envío,<br /><span class="showcase__resaltado">en su punto</span><br />exacto.</h1>
+      <p class="showcase__bajada">
+        Registra remesas, liquida tarifas al instante y controla cada venta desde un solo lugar.
+        Precisión logística de principio a fin.
+      </p>
+
+      <div class="vitrina" aria-hidden="true">
+        <div class="vitrina__tarjeta">
+          <div class="vitrina__cabecera">
+            <span class="vitrina__etiqueta">Remesa #1000002</span>
+            <span class="badge badge--lima"><span class="punto-vivo"></span> En ruta</span>
+          </div>
+          <div class="vitrina__ruta">
+            <div>
+              <small>Origen</small>
+              <strong>Bogotá</strong>
+              <span>Cundinamarca</span>
+            </div>
+            <div class="vitrina__linea">
+              <span></span>
+              <span class="vitrina__camion"><app-icono nombre="truck" tamano="sm" /></span>
+              <span></span>
+            </div>
+            <div class="vitrina__destino">
+              <small>Destino</small>
+              <strong>Medellín</strong>
+              <span>Antioquia</span>
+            </div>
+          </div>
+          <div class="vitrina__pie">
+            <span>Peso <strong>8,00 kg</strong></span>
+            <span>Valor declarado <strong>$ 600.000,00</strong></span>
+            <span class="vitrina__total">Total <strong>$ 62.207,25</strong></span>
+          </div>
+        </div>
+
+        <div class="vitrina__flotante vitrina__flotante--uno">
+          <span class="vitrina__icono vitrina__icono--lima"><app-icono nombre="bolt" tamano="sm" /></span>
+          <div>
+            <small>Liquidación</small>
+            <strong>Automática</strong>
+          </div>
+        </div>
+
+        <div class="vitrina__flotante vitrina__flotante--dos">
+          <span class="vitrina__icono vitrina__icono--cian"><app-icono nombre="shield" tamano="sm" /></span>
+          <div>
+            <small>Tarifas</small>
+            <strong>Siempre en vivo</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="showcase__pie">
+      <span>© {{ anioActual }} Pulso Logístico</span>
+      <span>Plataforma de gestión de envíos</span>
+    </footer>
+  </section>
+
+  <section class="panel">
+    <div class="panel__caja">
+      <div class="panel__marca-movil">
+        <app-marca [compacta]="true" />
+      </div>
+
+      <span class="eyebrow eyebrow--cian">Acceso seguro</span>
+      <h2>Bienvenido de vuelta</h2>
+      <p class="panel__bajada">Ingresa con tu cuenta de operador para gestionar la operación.</p>
+
+      @if (sesionExpirada) {
+        <div class="alerta alerta--info panel__aviso" role="status">
+          <app-icono nombre="clock" tamano="sm" />
+          <div>
+            <strong>Tu sesión expiró.</strong>
+            Por seguridad, vuelve a iniciar sesión para continuar.
+          </div>
+        </div>
+      }
+
+      <form class="panel__formulario" [formGroup]="formulario" (ngSubmit)="ingresar()" novalidate>
+        <div class="campo">
+          <label class="campo__etiqueta" for="usuario">
+            Usuario <span class="campo__req">*</span>
+          </label>
+          <div class="campo__control">
+            <span class="campo__icono"><app-icono nombre="user" tamano="sm" /></span>
+            <input
+              id="usuario"
+              type="text"
+              class="entrada entrada--icono"
+              [class.entrada--error]="mostrarError('usuario')"
+              formControlName="usuario"
+              placeholder="Tu usuario"
+              autocomplete="username"
+              maxlength="50"
+              aria-required="true"
+              [attr.aria-invalid]="mostrarError('usuario')"
+            />
+          </div>
+          @if (mostrarError('usuario')) {
+            <span class="campo__error">
+              <app-icono nombre="alert" tamano="sm" />
+              @if (formulario.controls.usuario.hasError('required')) {
+                El usuario es obligatorio.
+              } @else {
+                El usuario debe tener entre 2 y 50 caracteres.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="campo">
+          <label class="campo__etiqueta" for="password">
+            Contraseña <span class="campo__req">*</span>
+          </label>
+          <div class="campo__control">
+            <span class="campo__icono"><app-icono nombre="lock" tamano="sm" /></span>
+            <input
+              id="password"
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              class="entrada entrada--icono entrada--accion"
+              [class.entrada--error]="mostrarError('password')"
+              formControlName="password"
+              placeholder="Tu contraseña"
+              autocomplete="current-password"
+              maxlength="100"
+              aria-required="true"
+              [attr.aria-invalid]="mostrarError('password')"
+            />
+            <button
+              type="button"
+              class="campo__accion"
+              (click)="alternarPassword()"
+              [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="mostrarPassword()"
+            >
+              <app-icono [nombre]="mostrarPassword() ? 'eye-off' : 'eye'" tamano="sm" />
+            </button>
+          </div>
+          @if (mostrarError('password')) {
+            <span class="campo__error">
+              <app-icono nombre="alert" tamano="sm" />
+              La contraseña es obligatoria.
+            </span>
+          }
+        </div>
+
+        @if (errorCredenciales()) {
+          <div class="alerta alerta--error" role="alert">
+            <app-icono nombre="alert" tamano="sm" />
+            <div>{{ errorCredenciales() }}</div>
+          </div>
+        }
+
+        <button type="submit" class="btn btn--primario btn--bloque panel__enviar" [disabled]="cargando()">
+          @if (cargando()) {
+            <span class="panel__spinner" aria-hidden="true"></span>
+            Ingresando...
+          } @else {
+            Ingresar a la plataforma
+            <app-icono nombre="arrow-right" tamano="sm" />
+          }
+        </button>
+      </form>
+
+      <div class="demo">
+        <span class="demo__icono"><app-icono nombre="sparkles" tamano="sm" /></span>
+        <div class="demo__texto">
+          <strong>Acceso de demostración</strong>
+          <p>Usuario <code>operador</code><span>·</span>Contraseña <code>Operador2026*</code></p>
+        </div>
+        <button type="button" class="demo__boton" (click)="usarCredencialesDemo()">Completar</button>
+      </div>
+
+      <p class="panel__legal">
+        <app-icono nombre="lock" tamano="sm" />
+        Conexión protegida con autenticación JWT.
+      </p>
+    </div>
+  </section>
+</div>

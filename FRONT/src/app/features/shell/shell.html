@@ -1,0 +1,87 @@
+<div class="shell">
+  <aside class="lateral">
+    <a class="lateral__marca" routerLink="/envios/nuevo" aria-label="Pulso Logístico, ir al registro de envíos">
+      <app-marca />
+    </a>
+
+    <nav class="lateral__nav" aria-label="Navegación principal">
+      <span class="lateral__titulo">Operación</span>
+
+      <a class="nav-enlace" routerLink="/envios/nuevo" routerLinkActive="nav-enlace--activo">
+        <span class="nav-enlace__icono"><app-icono nombre="package" /></span>
+        <span class="nav-enlace__texto">
+          <strong>Registrar envío</strong>
+          <small>Nueva remesa</small>
+        </span>
+      </a>
+
+      <a class="nav-enlace" routerLink="/reporte" routerLinkActive="nav-enlace--activo">
+        <span class="nav-enlace__icono"><app-icono nombre="chart" /></span>
+        <span class="nav-enlace__texto">
+          <strong>Reporte de ventas</strong>
+          <small>Historial y reimpresión</small>
+        </span>
+      </a>
+    </nav>
+
+    <div class="lateral__tarjeta">
+      <span class="eyebrow"><span class="punto-vivo"></span> En vivo</span>
+      <strong>Tarifas conectadas</strong>
+      <p>La liquidación usa los parámetros vigentes en la base de datos.</p>
+      <span class="badge badge--lima">
+        <app-icono nombre="bolt" tamano="sm" />
+        Cálculo automático
+      </span>
+    </div>
+
+    <div class="lateral__usuario">
+      <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+      <div class="lateral__usuario-texto">
+        <strong>{{ nombre() }}</strong>
+        <small>{{ rol() }} · &#64;{{ usuario()?.usuario }}</small>
+      </div>
+      <button
+        type="button"
+        class="boton-icono"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión"
+        (click)="cerrarSesion()"
+      >
+        <app-icono nombre="logout" tamano="sm" />
+      </button>
+    </div>
+  </aside>
+
+  <header class="barra-movil">
+    <a class="barra-movil__marca" routerLink="/envios/nuevo" aria-label="Pulso Logístico">
+      <app-marca [compacta]="true" />
+    </a>
+    <div class="barra-movil__acciones">
+      <span class="avatar avatar--sm" aria-hidden="true">{{ iniciales() }}</span>
+      <button
+        type="button"
+        class="boton-icono"
+        title="Cerrar sesión"
+        aria-label="Cerrar sesión"
+        (click)="cerrarSesion()"
+      >
+        <app-icono nombre="logout" tamano="sm" />
+      </button>
+    </div>
+  </header>
+
+  <main class="principal">
+    <router-outlet />
+  </main>
+
+  <nav class="nav-inferior" aria-label="Navegación móvil">
+    <a class="nav-inferior__enlace" routerLink="/envios/nuevo" routerLinkActive="nav-inferior__enlace--activo">
+      <app-icono nombre="package" />
+      <span>Registrar</span>
+    </a>
+    <a class="nav-inferior__enlace" routerLink="/reporte" routerLinkActive="nav-inferior__enlace--activo">
+      <app-icono nombre="chart" />
+      <span>Reporte</span>
+    </a>
+  </nav>
+</div>

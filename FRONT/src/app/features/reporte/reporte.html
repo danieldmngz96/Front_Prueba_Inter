@@ -1,0 +1,310 @@
+<section class="pagina reporte">
+  <header class="pagina-cabecera">
+    <div>
+      <span class="eyebrow"><span class="punto-vivo"></span> Control de ventas</span>
+      <h1>Reporte de envíos</h1>
+      <p>
+        Consulta todas las remesas registradas, revisa sus totales y vuelve a imprimir la guía o la
+        factura cuando lo necesites.
+      </p>
+    </div>
+
+    <div class="reporte__acciones">
+      <button
+        type="button"
+        class="btn btn--fantasma"
+        (click)="recargar()"
+        [disabled]="cargando() || actualizando()"
+      >
+        <app-icono nombre="refresh" tamano="sm" [class.girando]="actualizando()" />
+        Actualizar
+      </button>
+      <a class="btn btn--primario" routerLink="/envios/nuevo">
+        <app-icono nombre="package" tamano="sm" />
+        Nuevo envío
+      </a>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <div class="tarjeta cargador" role="status" aria-live="polite">
+      <span class="cargador__aro" aria-hidden="true"></span>
+      <div>
+        <strong>Cargando el reporte</strong>
+        <p>Consultando las ventas registradas...</p>
+      </div>
+    </div>
+  } @else if (error(); as mensajeError) {
+    <div class="tarjeta estado-error" role="alert">
+      <span class="estado-error__icono"><app-icono nombre="alert" tamano="lg" /></span>
+      <div>
+        <span class="eyebrow eyebrow--naranja">No disponible</span>
+        <h2>No pudimos cargar el reporte</h2>
+        <p>{{ mensajeError }}</p>
+      </div>
+      <button type="button" class="btn btn--secundario btn--chico" (click)="reintentar()">
+        <app-icono nombre="refresh" tamano="sm" />
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    <div class="metricas" aria-label="Indicadores del reporte">
+      <article class="tarjeta metrica metrica--lima">
+        <span class="metrica__icono"><app-icono nombre="package" /></span>
+        <div>
+          <small>Envíos registrados</small>
+          <strong>{{ formatearEntero(resumen().cantidad) }}</strong>
+          <p>{{ busqueda().trim() ? 'Coinciden con la búsqueda' : 'Total histórico de remesas' }}</p>
+        </div>
+      </article>
+
+      <article class="tarjeta metrica metrica--cian">
+        <span class="metrica__icono"><app-icono nombre="receipt" /></span>
+        <div>
+          <small>Total facturado</small>
+          <strong>{{ formatearCop(resumen().totalFacturado) }}</strong>
+          <p>Incluye IVA y cargo por valor declarado</p>
+        </div>
+      </article>
+
+      <article class="tarjeta metrica metrica--naranja">
+        <span class="metrica__icono"><app-icono nombre="card" /></span>
+        <div>
+          <small>Ticket promedio</small>
+          <strong>{{ formatearCop(resumen().ticketPromedio) }}</strong>
+          <p>Promedio por remesa</p>
+        </div>
+      </article>
+
+      <article class="tarjeta metrica metrica--magenta">
+        <span class="metrica__icono"><app-icono nombre="scale" /></span>
+        <div>
+          <small>Peso movilizado</small>
+          <strong>{{ formatearNumero(resumen().pesoTotal, 2) }} <span>kg</span></strong>
+          <p>Suma del peso de los paquetes</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="tarjeta filtros">
+      <label class="buscador" for="buscar-reporte">
+        <app-icono nombre="search" tamano="sm" />
+        <input
+          id="buscar-reporte"
+          type="search"
+          autocomplete="off"
+          placeholder="Buscar por remesa, documento, nombre, ciudad o usuario..."
+          [value]="busqueda()"
+          (input)="actualizarBusqueda($event)"
+        />
+        @if (busqueda()) {
+          <button
+            type="button"
+            class="buscador__limpiar"
+            matTooltip="Limpiar búsqueda"
+            aria-label="Limpiar búsqueda"
+            (click)="limpiarBusqueda()"
+          >
+            <app-icono nombre="x" tamano="sm" />
+          </button>
+        }
+      </label>
+
+      <span class="filtros__conteo">
+        Mostrando <strong>{{ filtrados().length }}</strong> de {{ envios().length }} remesas
+      </span>
+    </div>
+
+    @if (actualizando()) {
+      <mat-progress-bar mode="indeterminate" class="reporte__progreso" aria-label="Actualizando reporte" />
+    }
+
+    @if (envios().length === 0) {
+      <div class="tarjeta vacio">
+        <span class="vacio__icono"><app-icono nombre="clipboard" tamano="lg" /></span>
+        <span class="eyebrow">Sin actividad todavía</span>
+        <h2>Aún no hay ventas registradas</h2>
+        <p>
+          Cuando registres tu primer envío aparecerá aquí con su total liquidado y podrás reimprimir
+          sus documentos.
+        </p>
+        <a class="btn btn--primario" routerLink="/envios/nuevo">
+          <app-icono nombre="package" tamano="sm" />
+          Registrar primer envío
+        </a>
+      </div>
+    } @else if (filtrados().length === 0) {
+      <div class="tarjeta vacio">
+        <span class="vacio__icono vacio__icono--cian"><app-icono nombre="search" tamano="lg" /></span>
+        <span class="eyebrow eyebrow--cian">Búsqueda sin resultados</span>
+        <h2>Sin coincidencias para "{{ busqueda().trim() }}"</h2>
+        <p>Prueba con otro número de remesa, nombre, documento, ciudad o usuario.</p>
+        <button type="button" class="btn btn--secundario" (click)="limpiarBusqueda()">
+          <app-icono nombre="x" tamano="sm" />
+          Limpiar búsqueda
+        </button>
+      </div>
+    } @else {
+      <div class="tarjeta tabla-envoltorio">
+        <div class="tabla-escritorio">
+          <table
+            mat-table
+            [dataSource]="filtrados()"
+            class="tabla-envios"
+            aria-label="Remesas registradas"
+          >
+            <ng-container matColumnDef="remesa">
+              <th mat-header-cell *matHeaderCellDef>Remesa</th>
+              <td mat-cell *matCellDef="let envio">
+                <a
+                  class="remesa-numero mono"
+                  [routerLink]="['/envios/confirmacion', envio.numeroRemesa]"
+                >
+                  #{{ envio.numeroRemesa }}
+                </a>
+                <small class="celda-usuario">{{ envio.usuarioCreacion }}</small>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef>Fecha</th>
+              <td mat-cell *matCellDef="let envio">
+                <span class="celda-fecha">{{ formatearFechaHora(envio.fechaCreacionUtc) }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="ruta">
+              <th mat-header-cell *matHeaderCellDef>Ruta</th>
+              <td mat-cell *matCellDef="let envio">
+                <div class="celda-ruta">
+                  <span>{{ envio.remitente.ciudad }}</span>
+                  <app-icono nombre="arrow-right" tamano="sm" />
+                  <strong>{{ envio.destinatario.ciudad }}</strong>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="partes">
+              <th mat-header-cell *matHeaderCellDef>Remitente / Destinatario</th>
+              <td mat-cell *matCellDef="let envio">
+                <div class="celda-partes">
+                  <span>{{ nombreCompleto(envio.remitente) }}</span>
+                  <small>Para {{ nombreCompleto(envio.destinatario) }}</small>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="carga">
+              <th mat-header-cell *matHeaderCellDef>Carga</th>
+              <td mat-cell *matCellDef="let envio">
+                <span class="celda-carga">{{ formatearNumero(envio.paquete.pesoKg, 2) }} kg</span>
+                <small class="celda-volumen">{{ formatearNumero(envio.paquete.volumenM3, 3) }} m³</small>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef class="columna-total">Total</th>
+              <td mat-cell *matCellDef="let envio" class="columna-total">
+                <strong class="celda-total">{{ formatearCop(envio.liquidacion.totalPagar) }}</strong>
+                <small class="celda-volumen">IVA incluido</small>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="columna-acciones">Documentos</th>
+              <td mat-cell *matCellDef="let envio" class="columna-acciones">
+                <div class="celda-acciones">
+                  <button
+                    type="button"
+                    class="btn btn--icono boton-documento"
+                    matTooltip="Abrir guía de remesa"
+                    aria-label="Abrir guía de remesa"
+                    (click)="abrirDocumento(envio, 'guia')"
+                  >
+                    <app-icono nombre="file" tamano="sm" />
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--icono boton-documento boton-documento--factura"
+                    matTooltip="Abrir factura de venta"
+                    aria-label="Abrir factura de venta"
+                    (click)="abrirDocumento(envio, 'factura')"
+                  >
+                    <app-icono nombre="receipt" tamano="sm" />
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+            <tr mat-row *matRowDef="let envio; columns: columnas"></tr>
+          </table>
+        </div>
+
+        <div class="tabla-movil">
+          @for (envio of filtrados(); track envio.numeroRemesa) {
+            <article class="remesa-card">
+              <header class="remesa-card__cabecera">
+                <div>
+                  <small>Remesa</small>
+                  <a
+                    class="remesa-numero mono"
+                    [routerLink]="['/envios/confirmacion', envio.numeroRemesa]"
+                  >
+                    #{{ envio.numeroRemesa }}
+                  </a>
+                </div>
+                <strong class="remesa-card__total">{{ formatearCop(envio.liquidacion.totalPagar) }}</strong>
+              </header>
+
+              <div class="remesa-card__ruta">
+                <div>
+                  <small>Origen</small>
+                  <strong>{{ envio.remitente.ciudad }}</strong>
+                  <span>{{ nombreCompleto(envio.remitente) }}</span>
+                </div>
+                <app-icono nombre="arrow-right" tamano="sm" />
+                <div class="remesa-card__destino">
+                  <small>Destino</small>
+                  <strong>{{ envio.destinatario.ciudad }}</strong>
+                  <span>{{ nombreCompleto(envio.destinatario) }}</span>
+                </div>
+              </div>
+
+              <div class="remesa-card__datos">
+                <span><app-icono nombre="clock" tamano="sm" /> {{ formatearFechaHora(envio.fechaCreacionUtc) }}</span>
+                <span><app-icono nombre="scale" tamano="sm" /> {{ formatearNumero(envio.paquete.pesoKg, 2) }} kg</span>
+                <span><app-icono nombre="user" tamano="sm" /> {{ envio.usuarioCreacion }}</span>
+              </div>
+
+              <footer class="remesa-card__pie">
+                <button
+                  type="button"
+                  class="btn btn--secundario btn--chico"
+                  (click)="abrirDocumento(envio, 'guia')"
+                >
+                  <app-icono nombre="file" tamano="sm" />
+                  Guía
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--primario btn--chico"
+                  (click)="abrirDocumento(envio, 'factura')"
+                >
+                  <app-icono nombre="receipt" tamano="sm" />
+                  Factura
+                </button>
+                <a
+                  class="btn btn--fantasma btn--chico"
+                  [routerLink]="['/envios/confirmacion', envio.numeroRemesa]"
+                >
+                  Detalle
+                </a>
+              </footer>
+            </article>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Logistica.Api/Logistica.Api.csproj" />
+  <Project Path="Logistica.Application/Logistica.Application.csproj" />
+  <Project Path="Logistica.Domain/Logistica.Domain.csproj" />
+  <Project Path="Logistica.Infrastructure/Logistica.Infrastructure.csproj" />
+  <Project Path="Logistica.Domain.Tests/Logistica.Domain.Tests.csproj" />
+</Solution>

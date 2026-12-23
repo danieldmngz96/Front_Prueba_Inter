@@ -1,0 +1,266 @@
+<div class="form-rejilla persona" [formGroup]="grupo()">
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-tipo-documento'">
+      Tipo de documento <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <select
+        class="selector"
+        [id]="prefijo() + '-tipo-documento'"
+        formControlName="tipoDocumento"
+      >
+        @for (tipo of tiposDocumento; track tipo) {
+          <option [value]="tipo">{{ etiquetasDocumento[tipo] }} ({{ tipo }})</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-numero-documento'">
+      Número de documento <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada"
+        [class.entrada--error]="mostrarError(grupo().controls.numeroDocumento)"
+        [id]="prefijo() + '-numero-documento'"
+        type="text"
+        formControlName="numeroDocumento"
+        [appDocumento]="grupo().controls.tipoDocumento.value"
+        [attr.inputmode]="esNumericoActual() ? 'numeric' : 'text'"
+        placeholder="Ej. 1020304050"
+        maxlength="15"
+        autocomplete="off"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.numeroDocumento)"
+        [attr.aria-describedby]="
+          mostrarError(grupo().controls.numeroDocumento)
+            ? prefijo() + '-documento-error'
+            : prefijo() + '-documento-ayuda'
+        "
+      />
+    </div>
+
+    @if (mostrarError(grupo().controls.numeroDocumento)) {
+      <span class="campo__error" [id]="prefijo() + '-documento-error'" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        @if (grupo().controls.numeroDocumento.hasError('required')) {
+          El número de documento es obligatorio.
+        } @else {
+          {{ mensajeDocumentoInvalido() }}
+        }
+      </span>
+    } @else {
+      <span class="campo__ayuda" [id]="prefijo() + '-documento-ayuda'">
+        {{ ayudaDocumento() }}
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-primer-nombre'">
+      Primer nombre <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada entrada--mayusculas"
+        [class.entrada--error]="mostrarError(grupo().controls.primerNombre)"
+        [id]="prefijo() + '-primer-nombre'"
+        type="text"
+        formControlName="primerNombre"
+        appSoloLetras
+        placeholder="Ej. Laura"
+        maxlength="60"
+        autocomplete="given-name"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.primerNombre)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.primerNombre)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        @if (grupo().controls.primerNombre.hasError('required')) {
+          El primer nombre es obligatorio.
+        } @else {
+          Solo se permiten letras (mínimo 2).
+        }
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-segundo-nombre'">
+      Segundo nombre <span class="texto-muted">(opcional)</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada entrada--mayusculas"
+        [class.entrada--error]="mostrarError(grupo().controls.segundoNombre)"
+        [id]="prefijo() + '-segundo-nombre'"
+        type="text"
+        formControlName="segundoNombre"
+        appSoloLetras
+        placeholder="Ej. Sofía"
+        maxlength="60"
+        autocomplete="off"
+        [attr.aria-invalid]="mostrarError(grupo().controls.segundoNombre)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.segundoNombre)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        Solo se permiten letras (mínimo 2).
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-primer-apellido'">
+      Primer apellido <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada entrada--mayusculas"
+        [class.entrada--error]="mostrarError(grupo().controls.primerApellido)"
+        [id]="prefijo() + '-primer-apellido'"
+        type="text"
+        formControlName="primerApellido"
+        appSoloLetras
+        placeholder="Ej. Gómez"
+        maxlength="60"
+        autocomplete="family-name"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.primerApellido)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.primerApellido)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        @if (grupo().controls.primerApellido.hasError('required')) {
+          El primer apellido es obligatorio.
+        } @else {
+          Solo se permiten letras (mínimo 2).
+        }
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-segundo-apellido'">
+      Segundo apellido <span class="texto-muted">(opcional)</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada entrada--mayusculas"
+        [class.entrada--error]="mostrarError(grupo().controls.segundoApellido)"
+        [id]="prefijo() + '-segundo-apellido'"
+        type="text"
+        formControlName="segundoApellido"
+        appSoloLetras
+        placeholder="Ej. Restrepo"
+        maxlength="60"
+        autocomplete="off"
+        [attr.aria-invalid]="mostrarError(grupo().controls.segundoApellido)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.segundoApellido)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        Solo se permiten letras (mínimo 2).
+      </span>
+    }
+  </div>
+
+  <div class="campo col-span-2">
+    <label class="campo__etiqueta" [for]="prefijo() + '-direccion'">
+      Dirección <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <span class="campo__icono"><app-icono nombre="map-pin" tamano="sm" /></span>
+      <input
+        class="entrada entrada--icono entrada--mayusculas"
+        [class.entrada--error]="mostrarError(grupo().controls.direccion)"
+        [id]="prefijo() + '-direccion'"
+        type="text"
+        formControlName="direccion"
+        appSoloDireccion
+        placeholder="Ej. Calle 45 # 12-34"
+        maxlength="120"
+        autocomplete="street-address"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.direccion)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.direccion)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        @if (grupo().controls.direccion.hasError('required')) {
+          La dirección es obligatoria.
+        } @else {
+          Dirección inválida: usa entre 5 y 120 caracteres (letras, números, #, punto, guion y espacios).
+        }
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-ciudad'">
+      Ciudad <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <select
+        class="selector"
+        [class.selector--vacio]="!grupo().controls.ciudadId.value"
+        [class.entrada--error]="mostrarError(grupo().controls.ciudadId)"
+        [id]="prefijo() + '-ciudad'"
+        formControlName="ciudadId"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.ciudadId)"
+      >
+        <option [ngValue]="null" disabled>Selecciona una ciudad</option>
+        @for (ciudad of ciudades(); track ciudad.id) {
+          <option [ngValue]="ciudad.id">{{ ciudad.nombre }} · {{ ciudad.departamento }}</option>
+        }
+      </select>
+    </div>
+    @if (mostrarError(grupo().controls.ciudadId)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        Debes seleccionar una ciudad.
+      </span>
+    }
+  </div>
+
+  <div class="campo">
+    <label class="campo__etiqueta" [for]="prefijo() + '-telefono'">
+      Teléfono <span class="campo__req">*</span>
+    </label>
+    <div class="campo__control">
+      <input
+        class="entrada"
+        [class.entrada--error]="mostrarError(grupo().controls.telefono)"
+        [id]="prefijo() + '-telefono'"
+        type="tel"
+        formControlName="telefono"
+        appSoloNumeros
+        inputmode="numeric"
+        placeholder="Ej. 3101234567"
+        maxlength="10"
+        autocomplete="tel"
+        aria-required="true"
+        [attr.aria-invalid]="mostrarError(grupo().controls.telefono)"
+      />
+    </div>
+    @if (mostrarError(grupo().controls.telefono)) {
+      <span class="campo__error" role="alert">
+        <app-icono nombre="alert" tamano="sm" />
+        @if (grupo().controls.telefono.hasError('required')) {
+          El teléfono es obligatorio.
+        } @else {
+          El teléfono debe tener entre 7 y 10 dígitos numéricos.
+        }
+      </span>
+    }
+  </div>
+</div>

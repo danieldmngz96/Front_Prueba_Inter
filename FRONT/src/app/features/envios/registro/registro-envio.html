@@ -1,0 +1,505 @@
+<section class="pagina">
+  <header class="pagina-cabecera">
+    <div>
+      <span class="eyebrow"><span class="punto-vivo"></span> Nueva venta</span>
+      <h1>Registrar envío</h1>
+      <p>
+        Completa los datos de origen, destino y paquete. La liquidación se calcula en tiempo real
+        con las tarifas vigentes y el servidor la confirma al guardar.
+      </p>
+    </div>
+
+    <div class="pasos-venta" aria-label="Etapas de la venta">
+      <div class="pasos-venta__actual">
+        <span class="pasos-venta__numero">01</span>
+        <div>
+          <small>Etapa actual</small>
+          <strong>Datos del envío</strong>
+        </div>
+      </div>
+      <span class="pasos-venta__linea" aria-hidden="true"></span>
+      <div class="pasos-venta__siguiente">
+        <span class="pasos-venta__numero">02</span>
+        <strong>Confirmación</strong>
+      </div>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <div class="tarjeta cargador" role="status" aria-live="polite">
+      <span class="cargador__aro" aria-hidden="true"></span>
+      <div>
+        <strong>Cargando parámetros de operación</strong>
+        <p>Consultando tarifas vigentes y ciudades disponibles...</p>
+      </div>
+    </div>
+  } @else if (errorCarga(); as error) {
+    <div class="tarjeta estado-error" role="alert">
+      <span class="estado-error__icono"><app-icono nombre="alert" tamano="lg" /></span>
+      <div>
+        <h2>No pudimos preparar el formulario</h2>
+        <p>{{ error }}</p>
+      </div>
+      <button type="button" class="btn btn--secundario" (click)="cargarDatos()">
+        <app-icono nombre="refresh" tamano="sm" />
+        Reintentar
+      </button>
+    </div>
+  } @else if (configuracion(); as cfg) {
+    @let calc = calculo();
+    @let liq = calc?.liquidacion;
+
+    <div class="rejilla-registro">
+      <form class="formulario" [formGroup]="formulario" (ngSubmit)="registrar()" novalidate>
+        <section class="tarjeta bloque-form">
+          <header class="bloque-form__cabecera">
+            <span class="bloque-form__icono bloque-form__icono--lima"><app-icono nombre="user" /></span>
+            <div>
+              <span class="bloque-form__paso">Paso 01</span>
+              <h2>Remitente</h2>
+              <p>Persona que despacha el paquete y figura como titular de la factura de venta.</p>
+            </div>
+          </header>
+
+          <app-persona-campos
+            [grupo]="formulario.controls.remitente"
+            [ciudades]="ciudadesOrdenadas()"
+            prefijo="remitente"
+          />
+        </section>
+
+        <section class="tarjeta bloque-form">
+          <header class="bloque-form__cabecera">
+            <span class="bloque-form__icono bloque-form__icono--cian"><app-icono nombre="map-pin" /></span>
+            <div>
+              <span class="bloque-form__paso">Paso 02</span>
+              <h2>Destinatario</h2>
+              <p>Persona que recibirá el paquete en la ciudad de destino.</p>
+            </div>
+          </header>
+
+          <app-persona-campos
+            [grupo]="formulario.controls.destinatario"
+            [ciudades]="ciudadesOrdenadas()"
+            prefijo="destinatario"
+          />
+        </section>
+
+        <section class="tarjeta bloque-form">
+          <header class="bloque-form__cabecera">
+            <span class="bloque-form__icono bloque-form__icono--naranja"><app-icono nombre="package" /></span>
+            <div>
+              <span class="bloque-form__paso">Paso 03</span>
+              <h2>Paquete y valor declarado</h2>
+              <p>Las dimensiones en metros definen el volumen y el valor declarado determina el rango de recargo.</p>
+            </div>
+          </header>
+
+          <div class="ejemplos">
+            <span class="ejemplos__titulo">
+              <app-icono nombre="sparkles" tamano="sm" />
+              Casos de ejemplo
+            </span>
+            <div class="ejemplos__lista">
+              @for (ejemplo of ejemplos; track ejemplo.clave) {
+                <button type="button" class="ejemplo" (click)="aplicarEjemplo(ejemplo.clave)">
+                  <strong>{{ ejemplo.titulo }}</strong>
+                  <span>{{ ejemplo.descripcion }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="paquete__dimensiones">
+            <div class="campo">
+              <label class="campo__etiqueta" for="paquete-largo">
+                Largo (m) <span class="campo__req">*</span>
+              </label>
+              <input
+                id="paquete-largo"
+                type="text"
+                inputmode="decimal"
+                class="entrada"
+                [class.entrada--error]="mostrarError(formulario.controls.paquete.controls.largo)"
+                formControlName="largo"
+                appDecimal
+                maxlength="12"
+                placeholder="0.4"
+                autocomplete="off"
+                aria-required="true"
+                [attr.aria-invalid]="mostrarError(formulario.controls.paquete.controls.largo)"
+              />
+              @if (mostrarError(formulario.controls.paquete.controls.largo)) {
+                <span class="campo__error" role="alert">
+                  <app-icono nombre="alert" tamano="sm" />
+                  @if (formulario.controls.paquete.controls.largo.hasError('required')) {
+                    El largo es obligatorio.
+                  } @else {
+                    El largo debe ser mayor a cero.
+                  }
+                </span>
+              }
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="paquete-ancho">
+                Ancho (m) <span class="campo__req">*</span>
+              </label>
+              <input
+                id="paquete-ancho"
+                type="text"
+                inputmode="decimal"
+                class="entrada"
+                [class.entrada--error]="mostrarError(formulario.controls.paquete.controls.ancho)"
+                formControlName="ancho"
+                appDecimal
+                maxlength="12"
+                placeholder="0.3"
+                autocomplete="off"
+                aria-required="true"
+                [attr.aria-invalid]="mostrarError(formulario.controls.paquete.controls.ancho)"
+              />
+              @if (mostrarError(formulario.controls.paquete.controls.ancho)) {
+                <span class="campo__error" role="alert">
+                  <app-icono nombre="alert" tamano="sm" />
+                  @if (formulario.controls.paquete.controls.ancho.hasError('required')) {
+                    El ancho es obligatorio.
+                  } @else {
+                    El ancho debe ser mayor a cero.
+                  }
+                </span>
+              }
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="paquete-alto">
+                Alto (m) <span class="campo__req">*</span>
+              </label>
+              <input
+                id="paquete-alto"
+                type="text"
+                inputmode="decimal"
+                class="entrada"
+                [class.entrada--error]="mostrarError(formulario.controls.paquete.controls.alto)"
+                formControlName="alto"
+                appDecimal
+                maxlength="12"
+                placeholder="0.2"
+                autocomplete="off"
+                aria-required="true"
+                [attr.aria-invalid]="mostrarError(formulario.controls.paquete.controls.alto)"
+              />
+              @if (mostrarError(formulario.controls.paquete.controls.alto)) {
+                <span class="campo__error" role="alert">
+                  <app-icono nombre="alert" tamano="sm" />
+                  @if (formulario.controls.paquete.controls.alto.hasError('required')) {
+                    El alto es obligatorio.
+                  } @else {
+                    El alto debe ser mayor a cero.
+                  }
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="form-rejilla paquete__valores">
+            <div class="campo">
+              <label class="campo__etiqueta" for="paquete-peso">
+                Peso (kg) <span class="campo__req">*</span>
+              </label>
+              <div class="campo__control">
+                <span class="campo__icono"><app-icono nombre="scale" tamano="sm" /></span>
+                <input
+                  id="paquete-peso"
+                  type="text"
+                  inputmode="decimal"
+                  class="entrada entrada--icono"
+                  [class.entrada--error]="mostrarError(formulario.controls.paquete.controls.peso)"
+                  formControlName="peso"
+                  appDecimal
+                  maxlength="12"
+                  placeholder="4"
+                  autocomplete="off"
+                  aria-required="true"
+                  [attr.aria-invalid]="mostrarError(formulario.controls.paquete.controls.peso)"
+                />
+              </div>
+              @if (mostrarError(formulario.controls.paquete.controls.peso)) {
+                <span class="campo__error" role="alert">
+                  <app-icono nombre="alert" tamano="sm" />
+                  @if (formulario.controls.paquete.controls.peso.hasError('required')) {
+                    El peso es obligatorio.
+                  } @else {
+                    El peso debe ser mayor a cero.
+                  }
+                </span>
+              } @else {
+                <span class="campo__ayuda">
+                  Hasta {{ formatearNumero(cfg.pesoBaseKg, 2) }} kg están incluidos en la tarifa base.
+                </span>
+              }
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="paquete-valor">
+                Valor declarado (COP) <span class="campo__req">*</span>
+              </label>
+              <div class="campo__control">
+                <span class="campo__icono"><app-icono nombre="card" tamano="sm" /></span>
+                <input
+                  id="paquete-valor"
+                  type="text"
+                  inputmode="numeric"
+                  class="entrada entrada--icono"
+                  [class.entrada--error]="mostrarError(formulario.controls.paquete.controls.valorDeclarado)"
+                  formControlName="valorDeclarado"
+                  appEntero
+                  maxlength="12"
+                  placeholder="80000"
+                  autocomplete="off"
+                  aria-required="true"
+                  [attr.aria-invalid]="mostrarError(formulario.controls.paquete.controls.valorDeclarado)"
+                />
+              </div>
+              @if (mostrarError(formulario.controls.paquete.controls.valorDeclarado)) {
+                <span class="campo__error" role="alert">
+                  <app-icono nombre="alert" tamano="sm" />
+                  @if (formulario.controls.paquete.controls.valorDeclarado.hasError('required')) {
+                    El valor declarado es obligatorio.
+                  } @else {
+                    El valor declarado debe ser un entero mayor a cero.
+                  }
+                </span>
+              } @else {
+                <span class="campo__ayuda">
+                  Tope máximo permitido: {{ formatearCop(cfg.topeValorDeclarado) }} COP.
+                </span>
+              }
+            </div>
+          </div>
+
+          @if (calc?.bloqueoVolumen) {
+            <div class="alerta alerta--aviso" role="alert">
+              <app-icono nombre="box" tamano="sm" />
+              <div>
+                <strong>Volumen excedido.</strong>
+                El paquete ocupa {{ formatearNumero(calc?.volumenM3 ?? null, 4, 4) }} m³ y el límite
+                permitido es {{ formatearNumero(cfg.limiteVolumetricoM3, 2) }} m³. Reduce las
+                dimensiones para continuar.
+              </div>
+            </div>
+          }
+
+          @if (calc?.bloqueoValor) {
+            <div class="alerta alerta--aviso" role="alert">
+              <app-icono nombre="alert" tamano="sm" />
+              <div>
+                <strong>Valor declarado fuera del límite.</strong>
+                El tope permitido es {{ formatearCop(cfg.topeValorDeclarado) }} COP. Ajusta el valor
+                para poder registrar la venta.
+              </div>
+            </div>
+          }
+
+          @if (calc?.sinRango) {
+            <div class="alerta alerta--aviso" role="alert">
+              <app-icono nombre="alert" tamano="sm" />
+              <div>
+                <strong>Sin rango tarifario.</strong>
+                No hay un rango configurado para el valor declarado ingresado. Ajusta el valor o
+                revisa la configuración de tarifas.
+              </div>
+            </div>
+          }
+        </section>
+
+        @if (errorEnvio(); as error) {
+          <div class="alerta alerta--error" role="alert">
+            <app-icono nombre="alert" tamano="sm" />
+            <div>
+              <strong>No se pudo registrar el envío.</strong>
+              <p>{{ error }}</p>
+              @if (erroresServidor().length > 0) {
+                <ul class="lista-errores">
+                  @for (campo of erroresServidor(); track campo.campo) {
+                    @for (mensaje of campo.mensajes; track mensaje) {
+                      <li>{{ mensaje }}</li>
+                    }
+                  }
+                </ul>
+              }
+            </div>
+          </div>
+        }
+
+        <footer class="acciones-formulario">
+          <button type="button" class="btn btn--fantasma" (click)="reiniciar()" [disabled]="enviando()">
+            <app-icono nombre="refresh" tamano="sm" />
+            Limpiar formulario
+          </button>
+
+          <div class="acciones-formulario__envio">
+            @if (motivoDeshabilitado(); as motivo) {
+              <span class="acciones-formulario__ayuda">{{ motivo }}</span>
+            }
+            <button type="submit" class="btn btn--primario" [disabled]="!puedeRegistrar()">
+              @if (enviando()) {
+                <span class="spinner-boton" aria-hidden="true"></span>
+                Registrando...
+              } @else {
+                <app-icono nombre="check" tamano="sm" />
+                Registrar envío
+                <app-icono nombre="arrow-right" tamano="sm" />
+              }
+            </button>
+          </div>
+        </footer>
+      </form>
+
+      <aside class="resumen-columna" aria-label="Resumen de liquidación">
+        <div class="tarjeta resumen">
+          <div class="resumen__cabecera">
+            <div>
+              <span class="eyebrow"><span class="punto-vivo"></span> En vivo</span>
+              <h2>Liquidación</h2>
+            </div>
+            <span class="resumen__icono"><app-icono nombre="receipt" /></span>
+          </div>
+
+          @if (calc?.rango; as rango) {
+            <div class="resumen__rango">
+              <span class="badge badge--lima">{{ rango.codigo }}</span>
+              <span>Recargo del {{ formatearPorcentaje(rango.porcentaje) }} por valor declarado</span>
+            </div>
+          } @else {
+            <div class="resumen__rango resumen__rango--vacio">
+              <span class="badge">Sin rango</span>
+              <span>Se determina al ingresar el valor declarado</span>
+            </div>
+          }
+
+          <div class="medidores">
+            <div class="medidor">
+              <div class="medidor__cabecera">
+                <span class="medidor__nombre"><app-icono nombre="box" tamano="sm" /> Volumen</span>
+                <strong
+                  class="mono"
+                  [class.medidor__valor--alerta]="calc?.bloqueoVolumen === true"
+                >
+                  {{ formatearNumero(calc?.volumenM3 ?? null, 4, 4) }} /
+                  {{ formatearNumero(cfg.limiteVolumetricoM3, 2) }} m³
+                </strong>
+              </div>
+              <div class="barra-progreso">
+                <div
+                  class="barra-progreso__relleno"
+                  [class.barra-progreso__relleno--alerta]="calc?.bloqueoVolumen === true"
+                  [style.width.%]="porcentajeVolumen()"
+                ></div>
+              </div>
+              <span class="medidor__pie" [class.medidor__pie--alerta]="calc?.bloqueoVolumen === true">
+                {{ calc?.bloqueoVolumen ? 'Límite volumétrico superado' : 'Dentro del límite permitido' }}
+              </span>
+            </div>
+
+            <div class="medidor">
+              <div class="medidor__cabecera">
+                <span class="medidor__nombre"><app-icono nombre="shield" tamano="sm" /> Valor declarado</span>
+                <strong
+                  class="mono"
+                  [class.medidor__valor--alerta]="calc?.bloqueoValor === true"
+                >
+                  {{ formatearCop(valorDeclaradoActual()) }}
+                </strong>
+              </div>
+              <div class="barra-progreso">
+                <div
+                  class="barra-progreso__relleno"
+                  [class.barra-progreso__relleno--alerta]="calc?.bloqueoValor === true"
+                  [style.width.%]="porcentajeTope()"
+                ></div>
+              </div>
+              <span class="medidor__pie" [class.medidor__pie--alerta]="calc?.bloqueoValor === true">
+                Tope: {{ formatearCop(cfg.topeValorDeclarado) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="resumen__lineas">
+            <div class="resumen__linea">
+              <span>Tarifa base</span>
+              <strong>{{ formatearCop(liq ? cfg.tarifaBase : null) }}</strong>
+            </div>
+
+            <div class="resumen__linea">
+              <div>
+                <span>Kilogramos adicionales</span>
+                @if (liq && liq.kilogramosAdicionales > 0) {
+                  <small>
+                    {{ formatearNumero(liq.kilogramosAdicionales, 3) }} kg ×
+                    {{ formatearCop(cfg.valorKgAdicional) }}
+                  </small>
+                }
+              </div>
+              <strong>{{ formatearCop(valorKgAdicionales()) }}</strong>
+            </div>
+
+            <div class="resumen__linea">
+              <div>
+                <span>Cargo valor declarado</span>
+                <small>
+                  @if (calc?.rango; as rango) {
+                    {{ formatearPorcentaje(rango.porcentaje) }} sobre el valor bruto
+                  } @else {
+                    Según rango aplicable
+                  }
+                </small>
+              </div>
+              <strong>{{ formatearCop(liq?.cargoValorDeclarado) }}</strong>
+            </div>
+
+            <div class="resumen__linea resumen__linea--subtotal">
+              <span>Subtotal</span>
+              <strong>{{ formatearCop(liq?.subtotal) }}</strong>
+            </div>
+
+            <div class="resumen__linea">
+              <div>
+                <span>IVA</span>
+                <small>{{ formatearPorcentaje(cfg.tasaIvaPorcentaje) }} sobre el subtotal</small>
+              </div>
+              <strong>{{ formatearCop(liq?.iva) }}</strong>
+            </div>
+          </div>
+
+          <div class="resumen__total">
+            <div>
+              <span>Total a pagar</span>
+              <small>Incluye IVA</small>
+            </div>
+            <strong class="mono">{{ formatearCop(liq?.totalPagar) }}</strong>
+          </div>
+
+          @if (calc?.bloqueado) {
+            <div class="resumen__bloqueo" role="alert">
+              <app-icono nombre="alert" tamano="sm" />
+              <span>Venta bloqueada. Corrige las alertas del paquete para continuar.</span>
+            </div>
+          } @else if (!calc?.completo) {
+            <p class="resumen__vacio">
+              Completa dimensiones, peso y valor declarado para ver la liquidación completa.
+            </p>
+          }
+
+          <div class="resumen__nota">
+            <app-icono nombre="info" tamano="sm" />
+            <p>
+              Estimación calculada con las tarifas vigentes. El servidor recalcula los valores al
+              registrar la remesa.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</section>
