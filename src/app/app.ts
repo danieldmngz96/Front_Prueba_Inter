@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TemaService } from './application/tema/tema.service';
 import { ToastsComponent } from './shared/toasts/toasts';
 
 @Component({
@@ -17,4 +18,6 @@ import { ToastsComponent } from './shared/toasts/toasts';
     }
   `,
 })
-export class App {}
+export class App {
+  private readonly tema = inject(TemaService);
+}

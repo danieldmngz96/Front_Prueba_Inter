@@ -1,13 +1,11 @@
 @use '@angular/material' as mat;
 
-html {
-  color-scheme: dark;
-
+@mixin tema-material($tipo) {
   @include mat.theme((
     color: (
       primary: mat.$chartreuse-palette,
       tertiary: mat.$cyan-palette,
-      theme-type: dark,
+      theme-type: $tipo,
     ),
     typography: (
       plain-family: 'Manrope Variable',
@@ -15,6 +13,16 @@ html {
     ),
     density: 0,
   ));
+}
+
+html {
+  color-scheme: dark;
+  @include tema-material(dark);
+}
+
+html[data-tema='claro'] {
+  color-scheme: light;
+  @include tema-material(light);
 }
 
 :root {
@@ -32,11 +40,68 @@ html {
   --muted: #8b9bae;
   --lima: #d8ff4f;
   --lima-oscura: #b2dc2c;
+  --lima-solido: #d8ff4f;
+  --lima-solido-2: #b7e532;
+  --lima-contraste: #0a1100;
   --naranja: #ff7a3d;
   --cian: #62e6ff;
   --magenta: #ff5ca8;
   --rojo: #ff5f6d;
   --exito: #64e6a5;
+  --rojo-texto: #ff9da5;
+  --rojo-texto-suave: #ffc0c5;
+  --rojo-icono: #ff7581;
+  --naranja-texto: #ffa071;
+  --naranja-texto-suave: #ffc4a5;
+  --exito-texto: #bdf6db;
+  --info-texto: #bdeffa;
+  --cian-texto-fuerte: #e9fdff;
+  --campo-error: #ff8d97;
+  --fondo-app:
+    radial-gradient(1100px 620px at 8% -8%, rgba(216, 255, 79, 0.08), transparent 62%),
+    radial-gradient(900px 620px at 96% 6%, rgba(98, 230, 255, 0.08), transparent 60%),
+    radial-gradient(820px 620px at 68% 108%, rgba(255, 92, 168, 0.06), transparent 62%),
+    var(--tinta-950);
+  --rejilla-linea: rgba(255, 255, 255, 0.025);
+  --superficie: linear-gradient(148deg, rgba(18, 31, 50, 0.86), rgba(8, 15, 27, 0.82));
+  --superficie-movil: linear-gradient(150deg, rgba(17, 29, 48, 0.9), rgba(8, 15, 27, 0.85));
+  --superficie-elevada: rgba(9, 16, 28, 0.93);
+  --superficie-solida: #0f1826;
+  --superficie-toast: rgba(12, 21, 35, 0.96);
+  --superficie-dialogo: linear-gradient(160deg, #101c2e, #08101c);
+  --superficie-header-tabla: rgba(4, 9, 17, 0.5);
+  --fondo-dialogo-vista: #070d17;
+  --dialogo-cabecera-bg: linear-gradient(120deg, rgba(18, 32, 52, 0.85), rgba(9, 16, 28, 0.85));
+  --dialogo-pie-bg: rgba(9, 16, 28, 0.72);
+  --sombra-tarjeta: 0 22px 60px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --sombra-elevada: 0 16px 42px rgba(0, 0, 0, 0.5);
+  --campo-bg: rgba(4, 9, 17, 0.56);
+  --campo-bg-focus: rgba(4, 9, 17, 0.82);
+  --campo-bg-suave: rgba(4, 9, 17, 0.44);
+  --texto-tenue: #6f8095;
+  --texto-tenue-2: #708197;
+  --placeholder: #617286;
+  --brillo-suave: rgba(255, 255, 255, 0.03);
+  --brillo: rgba(255, 255, 255, 0.045);
+  --brillo-fuerte: rgba(255, 255, 255, 0.08);
+  --linea-brillo: rgba(255, 255, 255, 0.22);
+  --progreso-pista: rgba(255, 255, 255, 0.08);
+  --velo: rgba(2, 5, 10, 0.72);
+  --lateral-bg:
+    radial-gradient(420px 260px at 20% 0%, rgba(216, 255, 79, 0.06), transparent 68%),
+    linear-gradient(180deg, rgba(11, 20, 34, 0.95), rgba(6, 11, 19, 0.97));
+  --hero-bg:
+    radial-gradient(760px 500px at 12% 8%, rgba(216, 255, 79, 0.13), transparent 64%),
+    radial-gradient(680px 520px at 92% 82%, rgba(98, 230, 255, 0.11), transparent 66%),
+    linear-gradient(155deg, #0a1320 0%, #070d17 58%, #0a101c 100%);
+  --hero-rejilla: rgba(255, 255, 255, 0.035);
+  --panel-login-bg: rgba(7, 11, 18, 0.55);
+  --panel-login-movil-bg:
+    radial-gradient(700px 420px at 15% 0%, rgba(216, 255, 79, 0.08), transparent 65%),
+    radial-gradient(640px 420px at 95% 100%, rgba(98, 230, 255, 0.08), transparent 65%);
+  --scroll-track: #070b12;
+  --scroll-thumb: #223149;
+  --scroll-thumb-hover: #334867;
   --radio-xl: 28px;
   --radio-lg: 20px;
   --radio-md: 14px;
@@ -44,6 +109,86 @@ html {
   --sombra-panel: 0 24px 70px rgba(0, 0, 0, 0.35);
   --fuente-display: 'Sora Variable', 'Sora', 'Segoe UI', sans-serif;
   --fuente-cuerpo: 'Manrope Variable', 'Manrope', 'Segoe UI', sans-serif;
+}
+
+html[data-tema='claro'] {
+  --tinta-1000: #ffffff;
+  --tinta-950: #edf2f8;
+  --tinta-900: #f7f9fc;
+  --tinta-850: #ffffff;
+  --tinta-800: #eef3f9;
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-fuerte: #ffffff;
+  --borde: rgba(15, 30, 50, 0.12);
+  --borde-fuerte: rgba(15, 30, 50, 0.24);
+  --texto: #0d1b2e;
+  --texto-suave: #33475f;
+  --muted: #5b6e85;
+  --lima: #4a7500;
+  --lima-oscura: #3d6200;
+  --lima-solido: #cbf03f;
+  --lima-solido-2: #a8d92b;
+  --lima-contraste: #101a00;
+  --naranja: #c2410c;
+  --cian: #0b7f9d;
+  --magenta: #b02a6e;
+  --rojo: #c92a37;
+  --exito: #0f7a4d;
+  --rojo-texto: #b3202e;
+  --rojo-texto-suave: #8f1d28;
+  --rojo-icono: #c92a37;
+  --naranja-texto: #a63a0c;
+  --naranja-texto-suave: #8a3a12;
+  --exito-texto: #0b6b43;
+  --info-texto: #075f78;
+  --cian-texto-fuerte: #075f78;
+  --campo-error: #b3202e;
+  --fondo-app:
+    radial-gradient(1100px 620px at 8% -8%, rgba(160, 205, 30, 0.22), transparent 62%),
+    radial-gradient(900px 620px at 96% 6%, rgba(11, 127, 157, 0.12), transparent 60%),
+    radial-gradient(820px 620px at 68% 108%, rgba(176, 42, 110, 0.06), transparent 62%),
+    var(--tinta-950);
+  --rejilla-linea: rgba(15, 30, 50, 0.045);
+  --superficie: linear-gradient(148deg, rgba(255, 255, 255, 0.97), rgba(244, 248, 253, 0.95));
+  --superficie-movil: linear-gradient(150deg, rgba(255, 255, 255, 0.97), rgba(244, 248, 253, 0.95));
+  --superficie-elevada: rgba(255, 255, 255, 0.95);
+  --superficie-solida: #ffffff;
+  --superficie-toast: #ffffff;
+  --superficie-dialogo: linear-gradient(160deg, #ffffff, #f2f6fb);
+  --superficie-header-tabla: rgba(15, 30, 50, 0.04);
+  --fondo-dialogo-vista: #e9eff6;
+  --dialogo-cabecera-bg: linear-gradient(120deg, #ffffff, #f1f6fb);
+  --dialogo-pie-bg: rgba(246, 249, 253, 0.92);
+  --sombra-tarjeta: 0 18px 46px rgba(13, 27, 46, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sombra-elevada: 0 16px 42px rgba(13, 27, 46, 0.16);
+  --campo-bg: #ffffff;
+  --campo-bg-focus: #ffffff;
+  --campo-bg-suave: rgba(15, 30, 50, 0.035);
+  --texto-tenue: #5b6e85;
+  --texto-tenue-2: #5b6e85;
+  --placeholder: #7d8ea3;
+  --brillo-suave: rgba(15, 30, 50, 0.035);
+  --brillo: rgba(15, 30, 50, 0.05);
+  --brillo-fuerte: rgba(15, 30, 50, 0.08);
+  --linea-brillo: rgba(15, 30, 50, 0.16);
+  --progreso-pista: rgba(15, 30, 50, 0.09);
+  --velo: rgba(13, 27, 46, 0.42);
+  --lateral-bg:
+    radial-gradient(420px 260px at 20% 0%, rgba(160, 205, 30, 0.18), transparent 68%),
+    linear-gradient(180deg, #ffffff, #f2f7fd);
+  --hero-bg:
+    radial-gradient(760px 500px at 12% 8%, rgba(160, 205, 30, 0.35), transparent 64%),
+    radial-gradient(680px 520px at 92% 82%, rgba(11, 127, 157, 0.16), transparent 66%),
+    linear-gradient(155deg, #f8fbff 0%, #eef4fb 58%, #f4f8fd 100%);
+  --hero-rejilla: rgba(15, 30, 50, 0.05);
+  --panel-login-bg: rgba(255, 255, 255, 0.62);
+  --panel-login-movil-bg:
+    radial-gradient(700px 420px at 15% 0%, rgba(160, 205, 30, 0.22), transparent 65%),
+    radial-gradient(640px 420px at 95% 100%, rgba(11, 127, 157, 0.14), transparent 65%);
+  --scroll-track: #e6edf5;
+  --scroll-thumb: #b7c6d8;
+  --scroll-thumb-hover: #93a7be;
+  --sombra-panel: 0 24px 70px rgba(13, 27, 46, 0.14);
 }
 
 * {
@@ -65,11 +210,7 @@ body {
   min-width: 320px;
   font-family: var(--fuente-cuerpo);
   color: var(--texto);
-  background:
-    radial-gradient(1100px 620px at 8% -8%, rgba(216, 255, 79, 0.08), transparent 62%),
-    radial-gradient(900px 620px at 96% 6%, rgba(98, 230, 255, 0.08), transparent 60%),
-    radial-gradient(820px 620px at 68% 108%, rgba(255, 92, 168, 0.06), transparent 62%),
-    var(--tinta-950);
+  background: var(--fondo-app);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -82,8 +223,8 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(var(--rejilla-linea) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rejilla-linea) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(circle at 50% 30%, black, transparent 78%);
 }
@@ -142,13 +283,13 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #223149;
+  background: var(--scroll-thumb);
   border: 2px solid var(--tinta-950);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334867;
+  background: var(--scroll-thumb-hover);
 }
 
 /* ===== Utilidades ===== */
@@ -232,7 +373,7 @@ textarea {
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--borde);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--brillo);
   color: var(--texto-suave);
   font-size: 0.72rem;
   font-weight: 750;
@@ -249,7 +390,7 @@ textarea {
 .badge--naranja {
   border-color: rgba(255, 122, 61, 0.34);
   background: rgba(255, 122, 61, 0.11);
-  color: #ffa071;
+  color: var(--naranja-texto);
 }
 
 .badge--cian {
@@ -261,7 +402,7 @@ textarea {
 .badge--rojo {
   border-color: rgba(255, 95, 109, 0.36);
   background: rgba(255, 95, 109, 0.11);
-  color: #ff8e98;
+  color: var(--rojo-texto);
 }
 
 /* ===== Tarjetas y botones ===== */
@@ -270,8 +411,8 @@ textarea {
   position: relative;
   border: 1px solid var(--borde);
   border-radius: var(--radio-lg);
-  background: linear-gradient(148deg, rgba(18, 31, 50, 0.86), rgba(8, 15, 27, 0.82));
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  background: var(--superficie);
+  box-shadow: var(--sombra-tarjeta);
   backdrop-filter: blur(16px);
 }
 
@@ -311,8 +452,8 @@ textarea {
 }
 
 .btn--primario {
-  color: #0a1100;
-  background: linear-gradient(135deg, var(--lima) 0%, #b7e532 100%);
+  color: var(--lima-contraste);
+  background: linear-gradient(135deg, var(--lima-solido) 0%, var(--lima-solido-2) 100%);
   box-shadow: 0 12px 30px rgba(216, 255, 79, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
@@ -323,7 +464,7 @@ textarea {
 .btn--secundario {
   color: var(--texto);
   border: 1px solid var(--borde-fuerte);
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--brillo);
 }
 
 .btn--secundario:hover:not(:disabled) {
@@ -339,11 +480,11 @@ textarea {
 
 .btn--fantasma:hover:not(:disabled) {
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.055);
+  background: var(--brillo-fuerte);
 }
 
 .btn--peligro {
-  color: #ff9da5;
+  color: var(--rojo-texto);
   background: rgba(255, 95, 109, 0.1);
   border: 1px solid rgba(255, 95, 109, 0.28);
 }
@@ -365,7 +506,7 @@ textarea {
   padding: 0;
   border-radius: 12px;
   border: 1px solid var(--borde);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--brillo-suave);
   color: var(--texto-suave);
 }
 
@@ -439,7 +580,7 @@ textarea {
 
 .campo__accion:hover {
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--brillo-fuerte);
 }
 
 .entrada,
@@ -449,7 +590,7 @@ textarea {
   padding: 0 0.92rem;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background-color: rgba(4, 9, 17, 0.56);
+  background-color: var(--campo-bg);
   color: var(--texto);
   font-family: var(--fuente-cuerpo);
   font-size: 0.92rem;
@@ -459,19 +600,19 @@ textarea {
 }
 
 .entrada::placeholder {
-  color: #617286;
+  color: var(--placeholder);
   font-weight: 450;
 }
 
 .entrada:hover,
 .selector:hover {
-  border-color: rgba(196, 214, 236, 0.24);
+  border-color: var(--borde-fuerte);
 }
 
 .entrada:focus,
 .selector:focus {
   border-color: rgba(216, 255, 79, 0.64);
-  background-color: rgba(4, 9, 17, 0.82);
+  background-color: var(--campo-bg-focus);
   box-shadow: 0 0 0 3px rgba(216, 255, 79, 0.1);
 }
 
@@ -504,11 +645,11 @@ textarea {
 
 .selector option {
   color: var(--texto);
-  background: var(--tinta-850);
+  background: var(--superficie-solida);
 }
 
 .selector--vacio {
-  color: #617286;
+  color: var(--placeholder);
 }
 
 .campo__ayuda {
@@ -524,7 +665,7 @@ textarea {
   font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.4;
-  color: #ff8d97;
+  color: var(--campo-error);
 }
 
 .campo__error app-icono {
@@ -565,7 +706,7 @@ textarea {
   padding: 0.85rem 0.95rem;
   border: 1px solid var(--borde);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--brillo-suave);
   color: var(--texto-suave);
   font-size: 0.82rem;
   line-height: 1.5;
@@ -579,17 +720,17 @@ textarea {
 .alerta--error {
   border-color: rgba(255, 95, 109, 0.3);
   background: rgba(255, 95, 109, 0.08);
-  color: #ffc0c5;
+  color: var(--rojo-texto-suave);
 }
 
 .alerta--error app-icono {
-  color: #ff7581;
+  color: var(--rojo-icono);
 }
 
 .alerta--aviso {
   border-color: rgba(255, 122, 61, 0.32);
   background: rgba(255, 122, 61, 0.09);
-  color: #ffc4a5;
+  color: var(--naranja-texto-suave);
 }
 
 .alerta--aviso app-icono {
@@ -599,13 +740,13 @@ textarea {
 .alerta--exito {
   border-color: rgba(100, 230, 165, 0.3);
   background: rgba(100, 230, 165, 0.08);
-  color: #bdf6db;
+  color: var(--exito-texto);
 }
 
 .alerta--info {
   border-color: rgba(98, 230, 255, 0.26);
   background: rgba(98, 230, 255, 0.07);
-  color: #bdeffa;
+  color: var(--info-texto);
 }
 
 .alerta--info app-icono {
@@ -617,7 +758,7 @@ textarea {
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--progreso-pista);
 }
 
 .barra-progreso__relleno {
@@ -697,14 +838,14 @@ textarea {
 /* ===== Overlay de Material ===== */
 
 .cdk-overlay-backdrop {
-  background: rgba(2, 5, 10, 0.72);
+  background: var(--velo);
   backdrop-filter: blur(5px);
 }
 
 .dialogo-documento .mat-mdc-dialog-surface {
   border: 1px solid var(--borde-fuerte);
   border-radius: 24px;
-  background: linear-gradient(160deg, #101c2e, #08101c);
+  background: var(--superficie-dialogo);
   box-shadow: 0 40px 110px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }

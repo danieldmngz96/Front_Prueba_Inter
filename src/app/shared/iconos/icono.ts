@@ -28,7 +28,9 @@ export type IconoNombre =
   | 'bolt'
   | 'sparkles'
   | 'box'
-  | 'clipboard';
+  | 'clipboard'
+  | 'sol'
+  | 'luna';
 
 export type IconoTamano = 'sm' | 'md' | 'lg' | 'xl';
 

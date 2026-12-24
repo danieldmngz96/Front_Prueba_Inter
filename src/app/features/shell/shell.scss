@@ -18,16 +18,20 @@
   padding: 1.5rem 1.05rem 1.05rem;
   overflow-y: auto;
   border-right: 1px solid var(--borde);
-  background:
-    radial-gradient(420px 260px at 20% 0%, rgba(216, 255, 79, 0.06), transparent 68%),
-    linear-gradient(180deg, rgba(11, 20, 34, 0.95), rgba(6, 11, 19, 0.97));
+  background: var(--lateral-bg);
   backdrop-filter: blur(18px);
+}
+
+.lateral__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.1rem 0.2rem 2rem 0.45rem;
 }
 
 .lateral__marca {
   display: inline-flex;
-  align-self: flex-start;
-  margin: 0.1rem 0.45rem 2rem;
   text-decoration: none;
 }
 
@@ -39,7 +43,7 @@
 
 .lateral__titulo {
   margin: 0 0.65rem 0.45rem;
-  color: #6f8095;
+  color: var(--texto-tenue);
   font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.18em;
@@ -60,7 +64,7 @@
 
 .nav-enlace:hover {
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.045);
+  background: var(--brillo);
 }
 
 .nav-enlace__icono {
@@ -72,7 +76,7 @@
   flex: none;
   border: 1px solid var(--borde);
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--brillo-suave);
   color: var(--muted);
   transition: background 170ms ease, color 170ms ease, border-color 170ms ease;
 }
@@ -91,7 +95,7 @@
 }
 
 .nav-enlace__texto small {
-  color: #708196;
+  color: var(--texto-tenue-2);
   font-size: 0.67rem;
 }
 
@@ -103,8 +107,8 @@
 
 .nav-enlace--activo .nav-enlace__icono {
   border-color: transparent;
-  background: var(--lima);
-  color: #0a1100;
+  background: var(--lima-solido);
+  color: var(--lima-contraste);
   box-shadow: 0 6px 18px rgba(216, 255, 79, 0.18);
 }
 
@@ -124,7 +128,7 @@
   border-radius: 16px;
   background:
     radial-gradient(220px 140px at 100% 0%, rgba(98, 230, 255, 0.1), transparent 70%),
-    rgba(255, 255, 255, 0.025);
+    var(--brillo-suave);
 }
 
 .lateral__tarjeta strong {
@@ -213,9 +217,15 @@
 }
 
 .boton-icono:hover {
+  border-color: var(--borde-fuerte);
+  background: var(--brillo);
+  color: var(--texto);
+}
+
+.boton-icono--peligro:hover {
   border-color: rgba(255, 95, 109, 0.38);
   background: rgba(255, 95, 109, 0.09);
-  color: #ff9ba3;
+  color: var(--rojo-texto);
 }
 
 .principal {
@@ -255,7 +265,7 @@
     justify-content: space-between;
     padding: 0.8rem 1rem;
     border-bottom: 1px solid var(--borde);
-    background: rgba(7, 12, 20, 0.9);
+    background: var(--superficie-elevada);
     backdrop-filter: blur(18px);
   }
 
@@ -286,8 +296,8 @@
     padding: 0.35rem;
     border: 1px solid var(--borde-fuerte);
     border-radius: 18px;
-    background: rgba(9, 16, 28, 0.93);
-    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+    background: var(--superficie-elevada);
+    box-shadow: var(--sombra-elevada);
     backdrop-filter: blur(20px);
   }
 

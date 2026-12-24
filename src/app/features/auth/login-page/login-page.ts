@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthStore } from '../../../application/auth/auth.store';
+import { TemaService } from '../../../application/tema/tema.service';
 import { ApiError } from '../../../infrastructure/http/api-error';
 import { AuthApi } from '../../../infrastructure/http/auth.api';
 import { IconoComponente } from '../../../shared/iconos/icono';
@@ -22,6 +23,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  readonly tema = inject(TemaService);
 
   readonly cargando = signal(false);
   readonly mostrarPassword = signal(false);

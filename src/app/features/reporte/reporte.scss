@@ -158,7 +158,7 @@
 
 .metrica--cian strong {
   font-size: clamp(1.04rem, 1.45vw, 1.4rem);
-  color: #e9fdff;
+  color: var(--cian-texto-fuerte);
 }
 
 .metrica strong span {
@@ -171,7 +171,7 @@
 
 .metrica p {
   margin-top: 0.38rem;
-  color: #6f8197;
+  color: var(--texto-tenue-2);
   font-size: 0.66rem;
   line-height: 1.45;
 }
@@ -195,7 +195,7 @@
   padding: 0 0.72rem;
   border: 1px solid var(--borde);
   border-radius: 12px;
-  background: rgba(4, 9, 17, 0.44);
+  background: var(--campo-bg-suave);
   color: var(--muted);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -220,7 +220,7 @@
 }
 
 .buscador input::placeholder {
-  color: #697b91;
+  color: var(--placeholder);
 }
 
 .buscador input::-webkit-search-cancel-button {
@@ -237,14 +237,14 @@
   padding: 0;
   border: 0;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--brillo-fuerte);
   color: var(--texto-suave);
   cursor: pointer;
 }
 
 .buscador__limpiar:hover {
   background: rgba(255, 95, 109, 0.14);
-  color: #ff9da5;
+  color: var(--rojo-texto);
 }
 
 .filtros__conteo {
@@ -331,13 +331,13 @@
   --mat-table-background-color: transparent;
   --mat-table-header-heading-color: var(--muted);
   --mat-table-row-item-label-text-color: var(--texto);
-  --mat-table-row-item-outline-color: rgba(160, 185, 214, 0.12);
+  --mat-table-row-item-outline-color: var(--borde);
   --mat-table-header-container-height: 44px;
   --mat-table-row-item-container-height: 68px;
 }
 
 .tabla-envios .mat-mdc-header-row {
-  background: rgba(4, 9, 17, 0.5);
+  background: var(--superficie-header-tabla);
 }
 
 .tabla-envios .mat-mdc-header-cell {
@@ -354,7 +354,7 @@
 
 .tabla-envios .mat-mdc-cell {
   padding: 0.65rem 0.72rem;
-  border-bottom-color: rgba(160, 185, 214, 0.1);
+  border-bottom-color: var(--borde);
   color: var(--texto);
   font-family: var(--fuente-cuerpo);
 }
@@ -421,7 +421,7 @@
 .celda-volumen {
   display: block;
   margin-top: 0.16rem;
-  color: #708197;
+  color: var(--texto-tenue-2);
   font-size: 0.63rem;
   line-height: 1.35;
   white-space: nowrap;
@@ -472,7 +472,7 @@
 }
 
 .celda-partes small {
-  color: #74869c;
+  color: var(--texto-tenue-2);
   font-size: 0.64rem;
   line-height: 1.35;
 }
@@ -550,7 +550,7 @@
   border-radius: 18px;
   background:
     radial-gradient(280px 160px at 100% 0%, rgba(98, 230, 255, 0.055), transparent 70%),
-    linear-gradient(150deg, rgba(17, 29, 48, 0.9), rgba(8, 15, 27, 0.85));
+    var(--superficie-movil);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
 }
 

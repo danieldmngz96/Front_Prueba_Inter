@@ -1,8 +1,20 @@
 <div class="shell">
   <aside class="lateral">
-    <a class="lateral__marca" routerLink="/envios/nuevo" aria-label="Pulso Logístico, ir al registro de envíos">
-      <app-marca />
-    </a>
+    <div class="lateral__cabecera">
+      <a class="lateral__marca" routerLink="/envios/nuevo" aria-label="Pulso Logístico, ir al registro de envíos">
+        <app-marca />
+      </a>
+      <button
+        type="button"
+        class="boton-icono"
+        [title]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+        [attr.aria-label]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+        [attr.aria-pressed]="tema.esClaro()"
+        (click)="tema.alternar()"
+      >
+        <app-icono [nombre]="tema.esClaro() ? 'luna' : 'sol'" tamano="sm" />
+      </button>
+    </div>
 
     <nav class="lateral__nav" aria-label="Navegación principal">
       <span class="lateral__titulo">Operación</span>
@@ -42,7 +54,7 @@
       </div>
       <button
         type="button"
-        class="boton-icono"
+        class="boton-icono boton-icono--peligro"
         title="Cerrar sesión"
         aria-label="Cerrar sesión"
         (click)="cerrarSesion()"
@@ -57,10 +69,20 @@
       <app-marca [compacta]="true" />
     </a>
     <div class="barra-movil__acciones">
-      <span class="avatar avatar--sm" aria-hidden="true">{{ iniciales() }}</span>
       <button
         type="button"
         class="boton-icono"
+        [title]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+        [attr.aria-label]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+        [attr.aria-pressed]="tema.esClaro()"
+        (click)="tema.alternar()"
+      >
+        <app-icono [nombre]="tema.esClaro() ? 'luna' : 'sol'" tamano="sm" />
+      </button>
+      <span class="avatar avatar--sm" aria-hidden="true">{{ iniciales() }}</span>
+      <button
+        type="button"
+        class="boton-icono boton-icono--peligro"
         title="Cerrar sesión"
         aria-label="Cerrar sesión"
         (click)="cerrarSesion()"

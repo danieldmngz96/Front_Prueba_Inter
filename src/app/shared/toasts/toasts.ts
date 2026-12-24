@@ -42,9 +42,9 @@ import { ToastService } from './toast.service';
       align-items: flex-start;
       gap: 0.75rem;
       padding: 0.85rem 0.85rem 0.85rem 0.95rem;
-      border: 1px solid rgba(196, 214, 236, 0.18);
+      border: 1px solid var(--borde);
       border-radius: 16px;
-      background: rgba(12, 21, 35, 0.96);
+      background: var(--superficie-toast);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(16px);
       pointer-events: auto;
@@ -69,12 +69,12 @@ import { ToastService } from './toast.service';
     }
 
     .toast--error .toast__icono {
-      color: #ff8e98;
+      color: var(--rojo-texto);
       background: rgba(255, 95, 109, 0.14);
     }
 
     .toast--aviso .toast__icono {
-      color: #ffa071;
+      color: var(--naranja-texto);
       background: rgba(255, 122, 61, 0.14);
     }
 
@@ -119,7 +119,7 @@ import { ToastService } from './toast.service';
 
     .toast__cerrar:hover {
       color: var(--texto);
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--brillo-fuerte);
     }
 
     @keyframes entrar-toast {

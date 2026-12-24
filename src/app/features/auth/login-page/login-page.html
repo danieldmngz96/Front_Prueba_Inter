@@ -1,4 +1,15 @@
 <div class="login">
+  <button
+    type="button"
+    class="login__tema"
+    [title]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+    [attr.aria-label]="tema.esClaro() ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'"
+    [attr.aria-pressed]="tema.esClaro()"
+    (click)="tema.alternar()"
+  >
+    <app-icono [nombre]="tema.esClaro() ? 'luna' : 'sol'" tamano="sm" />
+  </button>
+
   <section class="showcase" aria-label="Presentación de Pulso Logístico">
     <div class="showcase__brillo showcase__brillo--uno" aria-hidden="true"></div>
     <div class="showcase__brillo showcase__brillo--dos" aria-hidden="true"></div>

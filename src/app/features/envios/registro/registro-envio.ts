@@ -259,11 +259,6 @@ export class RegistroEnvioPage {
     this.errorEnvio.set(null);
     this.erroresServidor.set([]);
 
-    if (!this.puedeRegistrar()) {
-      this.enviando.set(false);
-      return;
-    }
-
     this.enviosApi
       .registrar(this.construirSolicitud())
       .pipe(takeUntilDestroyed(this.destroyRef))
